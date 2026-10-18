@@ -5,11 +5,10 @@ import math
 from datetime import datetime, timezone
 from scipy.stats import poisson
 
-# Configuração de Logging Profissional
+# Configuração de Logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("Tactics28Pro")
 
-# Leitura segura das credenciais através das GitHub Secrets
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 CHAT_ID = os.getenv("CHAT_ID")
 ODDS_API_KEY = os.getenv("ODDS_API_KEY")
@@ -20,7 +19,7 @@ class ContextualEngine:
         try:
             dt = datetime.fromisoformat(commence_time_str.replace("Z", "+00:00"))
             dia_semana = dt.weekday()
-            if dia_semana in [1, 2, 3]:  # Meio de semana (Terça a Quinta)
+            if dia_semana in [1, 2, 3]:
                 return 0.93
             return 1.00
         except Exception:
@@ -74,7 +73,7 @@ class Tactics28QuantEngine:
 
 def executar_pipeline_contextual():
     if not TELEGRAM_TOKEN or not CHAT_ID or not ODDS_API_KEY:
-        logger.error("❌ Erro: As GitHub Secrets não foram configuradas corretamente.")
+        logger.error("❌ ERRO CRÍTICO: Secrets do GitHub (TELEGRAM_TOKEN, CHAT_ID ou ODDS_API_KEY) não encontradas!")
         return
 
     hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -101,6 +100,7 @@ def executar_pipeline_contextual():
         try:
             res = requests.get(url, timeout=10)
             if res.status_code != 200:
+                logger.warning(f"⚠️ Aviso liga {nome_liga}: Status Code {res.status_code}")
                 continue
             jogos = res.json()
             if not isinstance(jogos, list):
@@ -161,29 +161,38 @@ def executar_pipeline_contextual():
                     })
 
         except Exception as e:
-            logger.error(f"Erro na liga {nome_liga}: {e}")
+            logger.error(f"Erro no processamento da liga {nome_liga}: {e}")
 
-    logger.info(f"✅ Processados {jogos_analisados} jogos hoje.")
+    logger.info(f"✅ Processados {jogos_analisados} jogos para hoje.")
 
-    # Enviar Singulares
+    # Enviar Singulares se existirem
     singulares.sort(key=lambda x: x["ev"], reverse=True)
     top_singulares = singulares[:4]
     if top_singulares:
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": f"💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", "parse_mode": "Markdown"})
-        for i, op in enumerate(top_singulares, 1):
-            msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
-            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"})
+        try:
+            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": f"💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", "parse_mode": "Markdown"})
+            for i, op in enumerate(top_singulares, 1):
+                msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
+                requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"})
+        except Exception as err:
+            logger.error(f"Erro ao enviar singulares para o Telegram: {err}")
 
-    # Enviar Múltipla
+    # Enviar Múltipla se existir
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
     top_multipla = mercado_multipla[:4]
     if len(top_multipla) >= 1:
-        odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
-        msg_multipla = f"🎟️ *TACTICS28 — MÚLTIPLA DO DIA* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        for idx, leg in enumerate(top_multipla, 1):
-            msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Mercado: *{leg['mercado']}*\n\n"
-        msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg_multipla, "parse_mode": "Markdown"})
+        try:
+            odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
+            msg_multipla = f"🎟️ *TACTICS28 — MÚLTIPLA DO DIA* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+            for idx, leg in enumerate(top_multipla, 1):
+                msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Mercado: *{leg['mercado']}*\n\n"
+            msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
+            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg_multipla, "parse_mode": "Markdown"})
+        except Exception as err:
+            logger.error(f"Erro ao enviar múltipla para o Telegram: {err}")
 
 if __name__ == "__main__":
-    executar_pipeline_contextual()
+    try:
+        executar_pipeline_contextual()
+    except Exception as e:
+        logger.error(f"Ocorreu um erro imprevisto durante a execução: {e}")
