@@ -3,7 +3,7 @@ import logging
 import requests
 import math
 import json
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from scipy.stats import poisson
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -82,7 +82,6 @@ def verificar_e_atualizar_base_dados(url_telegram):
     if not historico:
         return
 
-    # Procura apostas pendentes no histórico
     pendentes = [a for a in historico if a.get("status") == "PENDING"]
     if not pendentes:
         logger.info("Nenhuma aposta pendente para verificar.")
@@ -92,7 +91,6 @@ def verificar_e_atualizar_base_dados(url_telegram):
     
     resultados_map = {}
     
-    # Consultar resultados finalizados das ligas
     for nome_liga, sport_key in LIGAS.items():
         url_scores = f"https://api.the-odds-api.com/v4/sports/{sport_key}/scores/?apiKey={ODDS_API_KEY}&daysFrom=3"
         try:
@@ -158,7 +156,6 @@ def verificar_e_atualizar_base_dados(url_telegram):
             elif "Empate" in escolha:
                 acertou = (gh == ga)
 
-            # Atualizar registo na base de dados histórica
             item["status"] = "GREEN" if acertou else "RED"
             item["placar"] = f"{gh}-{ga}"
             item["data_resolucao"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -167,10 +164,8 @@ def verificar_e_atualizar_base_dados(url_telegram):
             if acertou: total_greens += 1
             else: total_reds += 1
 
-    # Guardar a base de dados atualizada
     guardar_historico(historico)
 
-    # Enviar resumo das apostas resolvidas para o Telegram
     if novos_resolvidos:
         relatorio = f"📊 *TACTICS28 — BALANÇO DE RESULTADOS* 📊\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         for r in novos_resolvidos:
@@ -190,7 +185,7 @@ def executar_pipeline_contextual():
 
     url_telegram = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     
-    # 1. Atualizar apostas pendentes na base de dados
+    # 1. Atualizar apostas pendentes
     verificar_e_atualizar_base_dados(url_telegram)
 
     # 2. Analisar os jogos de hoje
@@ -219,125 +214,4 @@ def executar_pipeline_contextual():
                 
                 jogos_analisados += 1
                 home = jogo.get('home_team')
-                away = jogo.get('away_team')
-                bookmakers = jogo.get('bookmakers', [])
-                if not bookmakers:
-                    continue
-                    
-                outcomes = bookmakers[0]['markets'][0]['outcomes']
-                odd_casa = next((o['price'] for o in outcomes if o['name'] == home), None)
-                odd_fora = next((o['price'] for o in outcomes if o['name'] == away), None)
-                odd_empate = next((o['price'] for o in outcomes if o['name'] == 'Draw'), 3.20)
-                
-                if not odd_casa or not odd_fora:
-                    continue
-                
-                xg_c, xg_f = Tactics28QuantEngine.avaliar_jogo_com_contexto(odd_casa, odd_fora, commence_time)
-                p_casa, p_empate, p_fora = Tactics28QuantEngine.simular_poisson_avancado(xg_c, xg_f)
-                
-                ev_casa = (p_casa * odd_casa) - 1.0
-                ev_fora = (p_fora * odd_fora) - 1.0
-
-                if ev_casa > 0.01 and odd_casa <= 4.00:
-                    singulares.append({
-                        "liga": nome_liga, "home": home, "away": away,
-                        "escolha": f"Vitória de {home}", "odd": odd_casa,
-                        "prob": p_casa, "ev": ev_casa, "xg_h": xg_c, "xg_f": xg_f
-                    })
-                elif ev_fora > 0.01 and odd_fora <= 4.00:
-                    singulares.append({
-                        "liga": nome_liga, "home": home, "away": away,
-                        "escolha": f"Vitória de {away}", "odd": odd_fora,
-                        "prob": p_fora, "ev": ev_fora, "xg_h": xg_c, "xg_f": xg_f
-                    })
-
-                p_1x = p_casa + p_empate
-                p_x2 = p_fora + p_empate
-
-                if p_casa >= 0.55:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"Vitória de {home} (1)", "odd_est": round(odd_casa, 2), "confianca": p_casa
-                    })
-                elif p_fora >= 0.55:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"Vitória de {away} (2)", "odd_est": round(odd_fora, 2), "confianca": p_fora
-                    })
-                elif p_1x >= 0.70:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"1X ({home} ou Empate)", "odd_est": 1.35, "confianca": p_1x
-                    })
-                elif p_x2 >= 0.70:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"X2 ({away} ou Empate)", "odd_est": 1.38, "confianca": p_x2
-                    })
-
-        except Exception as e:
-            logger.error(f"Erro na liga {nome_liga}: {e}")
-
-    logger.info(f"✅ Processados {jogos_analisados} jogos para hoje.")
-
-    # Enviar Singulares e Adicionar à Base de Dados
-    singulares.sort(key=lambda x: x["ev"], reverse=True)
-    top_singulares = singulares[:4]
-    if top_singulares:
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": f"💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", "parse_mode": "Markdown"})
-        for i, op in enumerate(top_singulares, 1):
-            msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
-            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"})
-            
-            novas_apostas_para_registar.append({
-                "id": f"{hoje_str}_{op['home']}_{op['away']}_sing",
-                "data": hoje_str,
-                "tipo": "Singular",
-                "liga": op["liga"],
-                "home": op["home"],
-                "away": op["away"],
-                "escolha": op["escolha"],
-                "odd": op["odd"],
-                "ev": round(op["ev"], 4),
-                "status": "PENDING",
-                "placar": None
-            })
-
-    # Enviar Múltipla e Adicionar à Base de Dados
-    mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
-    top_multipla = mercado_multipla[:3]
-    if len(top_multipla) >= 1:
-        odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
-        msg_multipla = f"🎟️ *TACTICS28 — MÚLTIPLA DE RESULTADOS* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        for idx, leg in enumerate(top_multipla, 1):
-            msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}*\n\n"
-            
-            novas_apostas_para_registar.append({
-                "id": f"{hoje_str}_{leg['home']}_{leg['away']}_mult",
-                "data": hoje_str,
-                "tipo": "Múltipla",
-                "liga": "Geral",
-                "home": leg["home"],
-                "away": leg["away"],
-                "escolha": leg["mercado"],
-                "odd": leg["odd_est"],
-                "ev": None,
-                "status": "PENDING",
-                "placar": None
-            })
-            
-        msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg_multipla, "parse_mode": "Markdown"})
-
-    # Guardar tudo na base de dados historico_apostas.json
-    if novas_apostas_para_registar:
-        historico_atual = carregar_historico()
-        # Evitar duplicados
-        ids_existentes = {x.get("id") for x in historico_atual}
-        for n in novas_apostas_para_registar:
-            if n["id"] not in ids_existentes:
-                historico_atual.append(n)
-        guardar_historico(historico_atual)
-
-if __name__ == "__main__":
-    executar_pipeline_contextual()
+                away = jogo.get('
