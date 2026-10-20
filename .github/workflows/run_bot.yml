@@ -5,6 +5,9 @@ on:
     - cron: '0 9 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-tactics28:
     runs-on: ubuntu-latest
@@ -28,4 +31,12 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          python -u main.py
+          python main.py
+
+      - name: Guardar Histórico de Apostas
+        run: |
+          git config --global user.name "Tactics28 Bot"
+          git config --global user.email "bot@tactics28.local"
+          git add historico_apostas.json || true
+          git commit -m "Atualizar histórico de apostas [skip ci]" || true
+          git push || true
