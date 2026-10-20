@@ -1,0 +1,41 @@
+[
+    {
+        "id": "2026-10-20_Fenerbahce_Slavia Praha_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Fenerbahce",
+        "away": "Slavia Praha",
+        "escolha": "Vitória de Fenerbahce (1)",
+        "odd": 1.09,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-20_AS Roma_ŠK Slovan Bratislava_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "AS Roma",
+        "away": "ŠK Slovan Bratislava",
+        "escolha": "Vitória de AS Roma (1)",
+        "odd": 1.1,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-20_Manchester City_AEK Athens_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Manchester City",
+        "away": "AEK Athens",
+        "escolha": "Vitória de Manchester City (1)",
+        "odd": 1.17,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    }
+]
