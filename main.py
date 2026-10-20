@@ -37,7 +37,7 @@ def carregar_historico():
                     return []
                 return json.loads(content)
         except Exception as e:
-            logger.warning(f"⚠️ Aviso ao carregar histórico (será reiniciado se corrompido): {e}")
+            logger.warning(f"⚠️ Aviso ao carregar histórico: {e}")
             return []
     return []
 
@@ -231,7 +231,7 @@ def executar_pipeline_contextual():
                 outcomes = bookmakers[0]['markets'][0]['outcomes']
                 odd_casa = next((o['price'] for o in outcomes if o['name'] == home), None)
                 odd_fora = next((o['price'] for o in outcomes if o['name'] == away), None)
-                odd_empate = next((o['price'] for o in outcomes if o['name'] == 'Draw'], 3.20)
+                odd_empate = next((o['price'] for o in outcomes if o['name'] == 'Draw'), 3.20)
                 
                 if not odd_casa or not odd_fora:
                     continue
