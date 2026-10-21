@@ -9,8 +9,9 @@
         "escolha": "Vitória de Fenerbahce (1)",
         "odd": 1.09,
         "ev": null,
-        "status": "PENDING",
-        "placar": null
+        "status": "RED",
+        "placar": "2-2",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_AS Roma_ŠK Slovan Bratislava_mult",
@@ -22,8 +23,9 @@
         "escolha": "Vitória de AS Roma (1)",
         "odd": 1.1,
         "ev": null,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "4-0",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Manchester City_AEK Athens_mult",
@@ -35,8 +37,9 @@
         "escolha": "Vitória de Manchester City (1)",
         "odd": 1.17,
         "ev": null,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "5-1",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Napoli_Bodø/Glimt_sing",
@@ -48,8 +51,9 @@
         "escolha": "Vitória de Napoli",
         "odd": 1.74,
         "ev": 0.0097,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "4-3",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Liverpool_Villarreal_sing",
@@ -61,8 +65,9 @@
         "escolha": "Vitória de Liverpool",
         "odd": 1.52,
         "ev": -0.0468,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "4-3",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Porto_PSV Eindhoven_sing",
@@ -74,8 +79,9 @@
         "escolha": "Vitória de Porto",
         "odd": 1.48,
         "ev": -0.0494,
-        "status": "PENDING",
-        "placar": null
+        "status": "RED",
+        "placar": "0-1",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_sing",
@@ -87,8 +93,9 @@
         "escolha": "Vitória de Atlético Madrid",
         "odd": 2.2,
         "ev": -0.0637,
-        "status": "PENDING",
-        "placar": null
+        "status": "RED",
+        "placar": "1-1",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Sabah FK_Borussia Dortmund_mult",
@@ -100,8 +107,9 @@
         "escolha": "Vitória de Borussia Dortmund (2)",
         "odd": 1.01,
         "ev": null,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "1-2",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_mult",
@@ -113,8 +121,9 @@
         "escolha": "X2 (Atlético Madrid ou Empate)",
         "odd": 1.38,
         "ev": null,
-        "status": "PENDING",
-        "placar": null
+        "status": "GREEN",
+        "placar": "1-1",
+        "data_resolucao": "2026-10-21"
     },
     {
         "id": "2026-10-20_Porto_PSV Eindhoven_mult",
@@ -125,6 +134,124 @@
         "away": "PSV Eindhoven",
         "escolha": "Vitória de Porto (1)",
         "odd": 1.48,
+        "ev": null,
+        "status": "RED",
+        "placar": "0-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-21_Lille_Galatasaray_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Lille",
+        "away": "Galatasaray",
+        "escolha": "Vitória de Lille",
+        "odd": 2.24,
+        "ev": -0.0073,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Como_Manchester United_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Como",
+        "away": "Manchester United",
+        "escolha": "Vitória de Como",
+        "odd": 2.31,
+        "ev": -0.0188,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Levante_Athletic Bilbao_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "La Liga 🇪🇸",
+        "home": "Levante",
+        "away": "Athletic Bilbao",
+        "escolha": "Vitória de Athletic Bilbao",
+        "odd": 2.1,
+        "ev": -0.0202,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Bayern Munich_Arsenal_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Bayern Munich",
+        "away": "Arsenal",
+        "escolha": "Vitória de Bayern Munich",
+        "odd": 2.08,
+        "ev": -0.0322,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Levante_Athletic Bilbao_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Levante",
+        "away": "Athletic Bilbao",
+        "escolha": "X2 (Athletic Bilbao ou Empate)",
+        "odd": 1.38,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Bayern Munich_Arsenal_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Bayern Munich",
+        "away": "Arsenal",
+        "escolha": "1X (Bayern Munich ou Empate)",
+        "odd": 1.35,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Aston Villa_Viking FK_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Aston Villa",
+        "away": "Viking FK",
+        "escolha": "Vitória de Aston Villa (1)",
+        "odd": 1.26,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Inter Milan_Shakhtar Donetsk_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Inter Milan",
+        "away": "Shakhtar Donetsk",
+        "escolha": "Vitória de Inter Milan (1)",
+        "odd": 1.21,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Sporting Lisbon_LASK_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Sporting Lisbon",
+        "away": "LASK",
+        "escolha": "Vitória de Sporting Lisbon (1)",
+        "odd": 1.18,
         "ev": null,
         "status": "PENDING",
         "placar": null
