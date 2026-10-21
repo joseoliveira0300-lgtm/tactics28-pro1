@@ -3,19 +3,29 @@ import logging
 import requests
 import math
 import json
-import traceback
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from scipy.stats import poisson
+from flask import Flask
+import telebot
+from telebot import types
 
 # Configuração de Logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger("Tactics28Pro")
+logger = logging.getLogger("Tactics28ProInteractive")
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID")
 ODDS_API_KEY = os.getenv("ODDS_API_KEY")
 
-HISTORICO_FILE = "historico_apostas.json"
+if not TELEGRAM_TOKEN or not ODDS_API_KEY:
+    logger.error("❌ ERRO CRÍTICO: TELEGRAM_TOKEN ou ODDS_API_KEY em falta nas variáveis de ambiente!")
+
+bot = telebot.TeleBot(TELEGRAM_TOKEN)
+app = Flask(__name__)
+
+# Servidor web simples para manter o Render/Railway acordado 24/7
+@app.route('/')
+def home():
+    return "Tactics28Pro Bot está online e a operar 24/7! 🚀"
 
 LIGAS = {
     "Premier League 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_epl",
@@ -27,26 +37,6 @@ LIGAS = {
     "Champions League 🇪🇺": "soccer_uefa_champs_league",
     "Europa League 🇪🇺": "soccer_uefa_europa_league"
 }
-
-def carregar_historico():
-    if os.path.exists(HISTORICO_FILE):
-        try:
-            with open(HISTORICO_FILE, "r", encoding="utf-8") as f:
-                content = f.read().strip()
-                if not content:
-                    return []
-                return json.loads(content)
-        except Exception as e:
-            logger.warning(f"⚠️ Aviso ao carregar histórico: {e}")
-            return []
-    return []
-
-def guardar_historico(historico):
-    try:
-        with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
-            json.dump(historico, f, indent=4, ensure_ascii=False)
-    except Exception as e:
-        logger.error(f"❌ Erro ao guardar histórico: {e}")
 
 class ContextualEngine:
     @staticmethod
@@ -86,124 +76,26 @@ class Tactics28QuantEngine:
                     p_fora += p
         return max(0.01, min(0.99, p_casa)), max(0.01, min(0.99, p_empate)), max(0.01, min(0.99, p_fora))
 
-def verificar_e_atualizar_base_dados(url_telegram):
-    historico = carregar_historico()
-    if not historico:
-        return
+# Comando /start ou /ajuda
+@bot.message_handler(commands=['start', 'ajuda'])
+def send_welcome(message):
+    texto = (
+        "🤖 *Olá! Eu sou o Tactics28Pro* ⚽💎\n\n"
+        "Estou a operar 24/7 na nuvem pronto para te dar análises estatísticas em tempo real.\n\n"
+        "📌 *Comandos disponíveis:*\n"
+        "• /jogos — Analisa os jogos de hoje e envia as Singulares e a Múltipla.\n"
+        "• /ajuda — Mostra esta mensagem de ajuda."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
 
-    pendentes = [a for a in historico if a.get("status") == "PENDING"]
-    if not pendentes:
-        logger.info("Nenhuma aposta pendente para verificar.")
-        return
-
-    logger.info(f"🔍 A verificar resultados de {len(pendentes)} aposta(s) pendente(s) na The Odds API...")
+# Comando /jogos para gerar previsões na hora
+@bot.message_handler(commands=['jogos'])
+def analisar_jogos_hoje(message):
+    bot.reply_to(message, "🔍 *A analisar os mercados de hoje em tempo real... Um momento!* ⏳", parse_mode="Markdown")
     
-    resultados_map = {}
-    
-    for nome_liga, sport_key in LIGAS.items():
-        url_scores = f"https://api.the-odds-api.com/v4/sports/{sport_key}/scores/?apiKey={ODDS_API_KEY}&daysFrom=3"
-        try:
-            res = requests.get(url_scores, timeout=10)
-            if res.status_code != 200:
-                continue
-            matches = res.json()
-            if not isinstance(matches, list):
-                continue
-                
-            for m in matches:
-                if m.get("completed"):
-                    home_team = m.get("home_team", "")
-                    away_team = m.get("away_team", "")
-                    scores = m.get("scores")
-                    if scores and len(scores) >= 2:
-                        s_home = next((s["score"] for s in scores if s["name"] == home_team), None)
-                        s_away = next((s["score"] for s in scores if s["name"] == away_team), None)
-                        if s_home is not None and s_away is not None:
-                            try:
-                                resultados_map[(home_team.lower(), away_team.lower())] = (int(s_home), int(s_away))
-                            except ValueError:
-                                pass
-        except Exception as e:
-            logger.error(f"Erro ao obter scores da liga {nome_liga}: {e}")
-
-    if not resultados_map:
-        return
-
-    novos_resolvidos = []
-    total_greens = 0
-    total_reds = 0
-
-    for item in historico:
-        if item.get("status") != "PENDING":
-            continue
-
-        home_key = item["home"].lower()
-        away_key = item["away"].lower()
-        placar = resultados_map.get((home_key, away_key))
-
-        if not placar:
-            for (h_db, a_db), score in resultados_map.items():
-                if (home_key in h_db or h_db in home_key) and (away_key in a_db or a_db in away_key):
-                    placar = score
-                    break
-
-        if placar:
-            gh, ga = placar
-            escolha = item["escolha"]
-            
-            acertou = False
-            if "Vitória de " + item["home"] in escolha or f"({item['home']} ou Empate)" in escolha or "(1)" in escolha:
-                if "(1)" in escolha or "Vitória de " + item["home"] in escolha:
-                    acertou = (gh > ga)
-                elif "1X" in escolha:
-                    acertou = (gh >= ga)
-            elif "Vitória de " + item["away"] in escolha or f"({item['away']} ou Empate)" in escolha or "(2)" in escolha:
-                if "(2)" in escolha or "Vitória de " + item["away"] in escolha:
-                    acertou = (ga > gh)
-                elif "X2" in escolha:
-                    acertou = (ga >= gh)
-            elif "Empate" in escolha:
-                acertou = (gh == ga)
-
-            item["status"] = "GREEN" if acertou else "RED"
-            item["placar"] = f"{gh}-{ga}"
-            item["data_resolucao"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-            novos_resolvidos.append(item)
-            if acertou: total_greens += 1
-            else: total_reds += 1
-
-    guardar_historico(historico)
-
-    if novos_resolvidos:
-        relatorio = f"📊 *TACTICS28 — BALANÇO DE RESULTADOS* 📊\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        for r in novos_resolvidos:
-            emoji = "🟢 **GREEN**" if r["status"] == "GREEN" else "🔴 **RED**"
-            relatorio += f"⚽ *{r['home']} vs {r['away']}*\n   └ Palpite: {r['escolha']}\n   └ Placar: `{r['placar']}` ➔ {emoji}\n\n"
-        
-        relatorio += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Resultado:* `{total_greens} Green(s) | {total_reds} Red(s)`"
-        try:
-            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": relatorio, "parse_mode": "Markdown"}, timeout=10)
-        except Exception as err:
-            logger.error(f"Erro ao enviar relatório para o Telegram: {err}")
-
-def executar_pipeline_contextual():
-    if not TELEGRAM_TOKEN or not CHAT_ID or not ODDS_API_KEY:
-        logger.error("❌ ERRO CRÍTICO: Secrets em falta no GitHub!")
-        return
-
-    url_telegram = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    
-    # 1. Verificar resultados pendentes
-    verificar_e_atualizar_base_dados(url_telegram)
-
-    # 2. Analisar jogos de hoje
     hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    logger.info(f"📅 A analisar jogos de hoje ({hoje_str})...")
-
     singulares = []
     mercado_multipla = []
-    novas_apostas_para_registar = []
     jogos_analisados = 0
 
     for nome_liga, sport_key in LIGAS.items():
@@ -231,7 +123,6 @@ def executar_pipeline_contextual():
                 outcomes = bookmakers[0]['markets'][0]['outcomes']
                 odd_casa = next((o['price'] for o in outcomes if o['name'] == home), None)
                 odd_fora = next((o['price'] for o in outcomes if o['name'] == away), None)
-                odd_empate = next((o['price'] for o in outcomes if o['name'] == 'Draw'), 3.20)
                 
                 if not odd_casa or not odd_fora:
                     continue
@@ -278,74 +169,43 @@ def executar_pipeline_contextual():
                         "jogo": f"{home} vs {away}", "home": home, "away": away,
                         "mercado": f"X2 ({away} ou Empate)", "odd_est": 1.38, "confianca": p_x2
                     })
-
         except Exception as e:
             logger.error(f"Erro na liga {nome_liga}: {e}")
 
-    logger.info(f"✅ Processados {jogos_analisados} jogos para hoje.")
-
-    # Enviar Singulares (Top 4)
+    # Enviar Singulares
     singulares.sort(key=lambda x: (x["ev"], x["prob"]), reverse=True)
-    top_singulares = singulares[:4]
-    if top_singulares:
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": f"💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", "parse_mode": "Markdown"}, timeout=10)
-        for i, op in enumerate(top_singulares, 1):
-            msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
-            requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"}, timeout=10)
-            
-            novas_apostas_para_registar.append({
-                "id": f"{hoje_str}_{op['home']}_{op['away']}_sing",
-                "data": hoje_str,
-                "tipo": "Singular",
-                "liga": op["liga"],
-                "home": op["home"],
-                "away": op["away"],
-                "escolha": op["escolha"],
-                "odd": op["odd"],
-                "ev": round(op["ev"], 4),
-                "status": "PENDING",
-                "placar": None
-            })
-
-    # Enviar Múltipla de 5 Apostas
+    
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
     top_multipla = mercado_multipla[:5]
+    jogos_multipla_ids = {f"{item['home']}_{item['away']}" for item in top_multipla}
+    
+    top_singulares = [s for s in singulares if f"{s['home']}_{s['away']}" not in jogos_multipla_ids][:4]
+    if len(top_singulares) < 4:
+        for s in singulares:
+            if s not in top_singulares and len(top_singulares) < 4:
+                top_singulares.append(s)
+
+    if top_singulares:
+        bot.send_message(message.chat.id, "💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", parse_mode="Markdown")
+        for i, op in enumerate(top_singulares, 1):
+            msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
+            bot.send_message(message.chat.id, msg, parse_mode="Markdown")
+
     if len(top_multipla) >= 1:
         odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
         msg_multipla = f"🎟️ *TACTICS28 — MÚLTIPLA DE 5 JOGOS* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         for idx, leg in enumerate(top_multipla, 1):
             msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}*\n\n"
-            
-            novas_apostas_para_registar.append({
-                "id": f"{hoje_str}_{leg['home']}_{leg['away']}_mult",
-                "data": hoje_str,
-                "tipo": "Múltipla",
-                "liga": "Geral",
-                "home": leg["home"],
-                "away": leg["away"],
-                "escolha": leg["mercado"],
-                "odd": leg["odd_est"],
-                "ev": None,
-                "status": "PENDING",
-                "placar": None
-            })
-            
         msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
-        requests.post(url_telegram, json={"chat_id": CHAT_ID, "text": msg_multipla, "parse_mode": "Markdown"}, timeout=10)
+        bot.send_message(message.chat.id, msg_multipla, parse_mode="Markdown")
+    else:
+        bot.send_message(message.chat.id, "⚠️ Não há jogos suficientes hoje para montar a múltipla.")
 
-    # Registar na base de dados historico_apostas.json
-    if novas_apostas_para_registar:
-        historico_atual = carregar_historico()
-        ids_existentes = {x.get("id") for x in historico_atual}
-        for n in novas_apostas_para_registar:
-            if n["id"] not in ids_existentes:
-                historico_atual.append(n)
-        guardar_historico(historico_atual)
-
+# Iniciar o bot em background e o Flask na porta necessária para o Render
 if __name__ == "__main__":
-    try:
-        executar_pipeline_contextual()
-    except Exception as e:
-        logger.error(f"❌ ERRO FATAL NO SCRIPT: {e}")
-        traceback.print_exc()
-        raise e
+    import threading
+    # Rodar o Telegram Bot em uma thread separada para não bloquear o servidor web
+    threading.Thread(target=lambda: bot.infinity_polling(none_stop=True)).start()
+    
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
