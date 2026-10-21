@@ -7,9 +7,7 @@ from datetime import datetime, timezone
 from scipy.stats import poisson
 from flask import Flask
 import telebot
-from telebot import types
 
-# Configuração de Logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("Tactics28ProInteractive")
 
@@ -22,10 +20,34 @@ if not TELEGRAM_TOKEN or not ODDS_API_KEY:
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 app = Flask(__name__)
 
-# Servidor web simples para manter o Render/Railway acordado 24/7
+HISTORICO_FILE = "historico_apostas.json"
+
+def carregar_historico():
+    if os.path.exists(HISTORICO_FILE):
+        try:
+            with open(HISTORICO_FILE, "r", encoding="utf-8") as f:
+                content = f.read().strip()
+                if not content:
+                    return []
+                return json.loads(content)
+        except Exception as e:
+            logger.warning(f"⚠️ Aviso ao carregar histórico: {e}")
+            return []
+    return []
+
+def guardar_historico(historico):
+    try:
+        unicos = {}
+        for item in historico:
+            unicos[item["id"]] = item
+        with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
+            json.dump(list(unicos.values()), f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        logger.error(f"❌ Erro ao guardar histórico: {e}")
+
 @app.route('/')
 def home():
-    return "Tactics28Pro Bot está online e a operar 24/7! 🚀"
+    return "Tactics28Pro Bot está online a 24/7 com comandos interativos! 🚀"
 
 LIGAS = {
     "Premier League 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_epl",
@@ -76,28 +98,28 @@ class Tactics28QuantEngine:
                     p_fora += p
         return max(0.01, min(0.99, p_casa)), max(0.01, min(0.99, p_empate)), max(0.01, min(0.99, p_fora))
 
-# Comando /start ou /ajuda
+# --- COMANDOS DO TELEGRAM ---
+
 @bot.message_handler(commands=['start', 'ajuda'])
 def send_welcome(message):
     texto = (
-        "🤖 *Olá! Eu sou o Tactics28Pro* ⚽💎\n\n"
-        "Estou a operar 24/7 na nuvem pronto para te dar análises estatísticas em tempo real.\n\n"
-        "📌 *Comandos disponíveis:*\n"
-        "• /jogos — Analisa os jogos de hoje e envia as Singulares e a Múltipla.\n"
-        "• /ajuda — Mostra esta mensagem de ajuda."
+        "🤖 *Tactics28Pro — Central de Ajuda* ⚽💎\n\n"
+        "Estou ativo 24/7 na nuvem. Podes usar os seguintes comandos:\n\n"
+        "• /jogos — Análise completa de hoje (Singulares + Múltipla)\n"
+        "• /singulares — Mostra apenas as 4 melhores apostas singulares\n"
+        "• /multipla — Mostra unicamente a combinada de 5 jogos\n"
+        "• /historico — Consulta o balanço e estado das apostas guardadas\n"
+        "• /stats — Mostra a taxa de acerto global (*Win Rate*)\n"
+        "• /bankroll — Sugestão de gestão de banca por aposta\n"
+        "• /ajuda — Mostra esta lista de comandos"
     )
     bot.reply_to(message, texto, parse_mode="Markdown")
 
-# Comando /jogos para gerar previsões na hora
-@bot.message_handler(commands=['jogos'])
-def analisar_jogos_hoje(message):
-    bot.reply_to(message, "🔍 *A analisar os mercados de hoje em tempo real... Um momento!* ⏳", parse_mode="Markdown")
-    
+def processar_dados_dia():
     hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     singulares = []
     mercado_multipla = []
-    jogos_analisados = 0
-
+    
     for nome_liga, sport_key in LIGAS.items():
         url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h&oddsFormat=decimal"
         try:
@@ -113,7 +135,6 @@ def analisar_jogos_hoje(message):
                 if not commence_time.startswith(hoje_str):
                     continue
                 
-                jogos_analisados += 1
                 home = jogo.get('home_team')
                 away = jogo.get('away_team')
                 bookmakers = jogo.get('bookmakers', [])
@@ -150,41 +171,55 @@ def analisar_jogos_hoje(message):
                 p_x2 = p_fora + p_empate
 
                 if p_casa >= 0.48:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"Vitória de {home} (1)", "odd_est": round(odd_casa, 2), "confianca": p_casa
-                    })
+                    mercado_multipla.append({"jogo": f"{home} vs {away}", "home": home, "away": away, "mercado": f"Vitória de {home} (1)", "odd_est": round(odd_casa, 2), "confianca": p_casa})
                 elif p_fora >= 0.48:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"Vitória de {away} (2)", "odd_est": round(odd_fora, 2), "confianca": p_fora
-                    })
+                    mercado_multipla.append({"jogo": f"{home} vs {away}", "home": home, "away": away, "mercado": f"Vitória de {away} (2)", "odd_est": round(odd_fora, 2), "confianca": p_fora})
                 elif p_1x >= 0.65:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"1X ({home} ou Empate)", "odd_est": 1.35, "confianca": p_1x
-                    })
+                    mercado_multipla.append({"jogo": f"{home} vs {away}", "home": home, "away": away, "mercado": f"1X ({home} ou Empate)", "odd_est": 1.35, "confianca": p_1x})
                 elif p_x2 >= 0.65:
-                    mercado_multipla.append({
-                        "jogo": f"{home} vs {away}", "home": home, "away": away,
-                        "mercado": f"X2 ({away} ou Empate)", "odd_est": 1.38, "confianca": p_x2
-                    })
+                    mercado_multipla.append({"jogo": f"{home} vs {away}", "home": home, "away": away, "mercado": f"X2 ({away} ou Empate)", "odd_est": 1.38, "confianca": p_x2})
         except Exception as e:
             logger.error(f"Erro na liga {nome_liga}: {e}")
 
-    # Enviar Singulares
     singulares.sort(key=lambda x: (x["ev"], x["prob"]), reverse=True)
-    
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
+    
     top_multipla = mercado_multipla[:5]
     jogos_multipla_ids = {f"{item['home']}_{item['away']}" for item in top_multipla}
-    
     top_singulares = [s for s in singulares if f"{s['home']}_{s['away']}" not in jogos_multipla_ids][:4]
+    
     if len(top_singulares) < 4:
         for s in singulares:
             if s not in top_singulares and len(top_singulares) < 4:
                 top_singulares.append(s)
 
+    # Registar novas apostas no histórico com IDs únicos
+    historico_atual = carregar_historico()
+    novas = []
+    for op in top_singulares:
+        novas.append({
+            "id": f"{hoje_str}_{op['home']}_{op['away']}_sing".replace(" ", "_"),
+            "data": hoje_str, "tipo": "Singular", "home": op["home"], "away": op["away"],
+            "escolha": op["escolha"], "odd": op["odd"], "status": "PENDING", "placar": None
+        })
+    for leg in top_multipla:
+        novas.append({
+            "id": f"{hoje_str}_{leg['home']}_{leg['away']}_mult".replace(" ", "_"),
+            "data": hoje_str, "tipo": "Múltipla", "home": leg["home"], "away": leg["away"],
+            "escolha": leg["mercado"], "odd": leg["odd_est"], "status": "PENDING", "placar": None
+        })
+    
+    if novas:
+        historico_atual.extend(novas)
+        guardar_historico(historico_atual)
+
+    return top_singulares, top_multipla
+
+@bot.message_handler(commands=['jogos'])
+def cmd_jogos(message):
+    bot.reply_to(message, "🔍 *A analisar mercados e a calcular xG... Um momento!* ⏳", parse_mode="Markdown")
+    top_singulares, top_multipla = processar_dados_dia()
+    
     if top_singulares:
         bot.send_message(message.chat.id, "💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", parse_mode="Markdown")
         for i, op in enumerate(top_singulares, 1):
@@ -198,14 +233,81 @@ def analisar_jogos_hoje(message):
             msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}*\n\n"
         msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
         bot.send_message(message.chat.id, msg_multipla, parse_mode="Markdown")
-    else:
-        bot.send_message(message.chat.id, "⚠️ Não há jogos suficientes hoje para montar a múltipla.")
 
-# Iniciar o bot em background e o Flask na porta necessária para o Render
+@bot.message_handler(commands=['singulares'])
+def cmd_singulares(message):
+    top_singulares, _ = processar_dados_dia()
+    if not top_singulares:
+        bot.reply_to(message, "⚠️ Sem singulares disponíveis de momento.")
+        return
+    bot.send_message(message.chat.id, "💎 *TACTICS28 — APENAS SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", parse_mode="Markdown")
+    for i, op in enumerate(top_singulares, 1):
+        msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
+        bot.send_message(message.chat.id, msg, parse_mode="Markdown")
+
+@bot.message_handler(commands=['multipla'])
+def cmd_multipla(message):
+    _, top_multipla = processar_dados_dia()
+    if not top_multipla:
+        bot.reply_to(message, "⚠️ Sem jogos suficientes para múltipla hoje.")
+        return
+    odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
+    msg = f"🎟️ *TACTICS28 — MÚLTIPLA DO DIA* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+    for idx, leg in enumerate(top_multipla, 1):
+        msg += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}* (Odd est: `{leg['odd_est']}`)\n\n"
+    msg += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
+    bot.reply_to(message, msg, parse_mode="Markdown")
+
+@bot.message_handler(commands=['historico'])
+def cmd_historico(message):
+    hist = carregar_historico()
+    if not hist:
+        bot.reply_to(message, "📂 O histórico de apostas está vazio.")
+        return
+    
+    texto = "📊 *TACTICS28 — HISTÓRICO RECENTE* 📊\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+    for item in hist[-10:]: # Mostra as últimas 10
+        status_emoji = "🟢 GREEN" if item["status"] == "GREEN" else ("🔴 RED" if item["status"] == "RED" else "⏳ PENDING")
+        texto += f"⚽ *{item['home']} vs {item['away']}*\n   └ Escolha: {item['escolha']}\n   └ Estado: `{status_emoji}`\n\n"
+    bot.reply_to(message, texto, parse_mode="Markdown")
+
+@bot.message_handler(commands=['stats'])
+def cmd_stats(message):
+    hist = carregar_historico()
+    resolvidas = [i for i in hist if i["status"] in ["GREEN", "RED"]]
+    if not resolvidas:
+        bot.reply_to(message, "📈 Ainda não existem apostas resolvidas para calcular estatísticas.")
+        return
+    
+    greens = len([i for i in resolvidas if i["status"] == "GREEN"])
+    reds = len([i for i in resolvidas if i["status"] == "RED"])
+    total = greens + reds
+    win_rate = (greens / total) * 100 if total > 0 else 0
+    
+    texto = (
+        "📈 *TACTICS28 — ESTATÍSTICAS GLOBAIS* 📈\n"
+        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"✅ Total Greens: `{greens}`\n"
+        f"❌ Total Reds: `{reds}`\n"
+        f"🎯 Taxa de Acerto (Win Rate): `{win_rate:.1f}%`\n"
+        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
+
+@bot.message_handler(commands=['bankroll'])
+def cmd_bankroll(message):
+    texto = (
+        "💰 *TACTICS28 — GESTÃO DE BANCA (BANKROLL)* 💰\n"
+        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+        "Recomendações profissionais de stake:\n\n"
+        "• *Apostas Singulares:* 1% a 2% da banca total por aposta.\n"
+        "• *Múltiplas (Combinadas):* 0.5% a 1% da banca (devido à volatilidade superior).\n\n"
+        "💡 *Regra de Ouro:* Nunca tentes recuperar perdas aumentos abruptos de stake (*tilt*)."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
+
 if __name__ == "__main__":
     import threading
-    # Rodar o Telegram Bot em uma thread separada para não bloquear o servidor web
     threading.Thread(target=lambda: bot.infinity_polling(none_stop=True)).start()
-    
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
