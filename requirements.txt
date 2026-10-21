@@ -1,3 +1,5 @@
 requests
 scipy
 numpy
+pyTelegramBotAPI
+Flask
