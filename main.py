@@ -657,7 +657,7 @@ def processar_basket():
         try:
             res = requests.get(
                 f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds",
-                params={"apiKey": ODDS_API_KEY, "regions": "eu", "markets": "h2h",
+                params={"apiKey": ODDS_API_KEY, "regions": "eu,us", "markets": "h2h",
                         "oddsFormat": "decimal"},
                 timeout=15,
             )
