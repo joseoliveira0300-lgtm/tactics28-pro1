@@ -15,6 +15,7 @@ logger = logging.getLogger("Tactics28ProInteractive")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 ODDS_API_KEY = os.getenv("ODDS_API_KEY")
 API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY")
+API_BASKETBALL_KEY = os.getenv("API_BASKETBALL_KEY") or API_FOOTBALL_KEY
 
 if not TELEGRAM_TOKEN or not ODDS_API_KEY:
     logger.error("❌ ERRO CRÍTICO: TELEGRAM_TOKEN ou ODDS_API_KEY em falta nas variáveis de ambiente!")
@@ -66,6 +67,11 @@ LIGAS_BASKET = {
     "basketball_nba": "NBA",
     "basketball_euroleague": "Euroliga",
     "basketball_ncaab": "NCAA",
+}
+
+LIGAS_API_BASKETBALL = {
+    "basketball_nba": 12,
+    "basketball_euroleague": 120,
 }
 
 LIGAS = {
@@ -546,6 +552,56 @@ def processar_dados_dia():
     return top_singulares, top_multipla
 
 
+
+_cache_basket = {}
+
+def _api_basketball(endpoint, params):
+    if not API_BASKETBALL_KEY:
+        return None
+    try:
+        res = requests.get(f"https://v1.basketball.api-sports.io/{endpoint}",
+                           headers={"x-apisports-key": API_BASKETBALL_KEY},
+                           params=params, timeout=10)
+        if res.status_code != 200:
+            logger.warning(f"⚠️ API-Basketball {endpoint}: HTTP {res.status_code}")
+            return None
+        return res.json().get("response")
+    except Exception as e:
+        logger.warning(f"⚠️ API-Basketball {endpoint}: {e}")
+        return None
+
+def forca_equipa_basket(nome, sport_key):
+    """Fator 0.90–1.10 a partir de pontos marcados/sofridos e forma (API-Basketball)."""
+    if not API_BASKETBALL_KEY or sport_key not in LIGAS_API_BASKETBALL:
+        return 1.0
+    chave = (nome, sport_key)
+    if chave in _cache_basket:
+        return _cache_basket[chave]
+    fator = 1.0
+    equipas = _api_basketball("teams", {"search": nome})
+    equipa_id = None
+    if equipas:
+        for item in equipas:
+            if item.get("name", "").lower() == nome.lower():
+                equipa_id = item["id"]; break
+        if equipa_id is None:
+            equipa_id = equipas[0]["id"]
+    if equipa_id:
+        epoca = datetime.now(timezone.utc).year
+        if datetime.now(timezone.utc).month < 10:
+            epoca -= 1
+        stats = _api_basketball("statistics", {"league": LIGAS_API_BASKETBALL[sport_key],
+                                              "season": epoca, "team": equipa_id})
+        if stats:
+            pontos = stats.get("points", {})
+            marcados = float(pontos.get("for", {}).get("average", {}).get("all") or 0)
+            sofridos = float(pontos.get("against", {}).get("average", {}).get("all") or 0)
+            if marcados and sofridos:
+                bruto = 0.5 * (marcados / 110.0) + 0.5 * (110.0 / sofridos)
+                fator = max(0.90, min(1.10, bruto))
+    _cache_basket[chave] = fator
+    return fator
+
 def processar_basket():
     """Jogos de basket de hoje: probabilidades justas (de-vig) e melhor odd."""
     hoje = datetime.now(timezone.utc).date()
@@ -588,6 +644,11 @@ def processar_basket():
             mediana_casa = sorted(odds_casa)[len(odds_casa) // 2]
             mediana_fora = sorted(odds_fora)[len(odds_fora) // 2]
             prob_casa, prob_fora = Tactics28QuantEngine.remover_margem([mediana_casa, mediana_fora])
+            forca_casa = forca_equipa_basket(home, sport_key)
+            forca_fora = forca_equipa_basket(away, sport_key)
+            ajuste = 0.85 + 0.15 * forca_casa / max(0.5, forca_fora)
+            prob_casa = max(0.02, min(0.98, prob_casa * ajuste))
+            prob_fora = 1.0 - prob_casa
             if prob_casa >= prob_fora:
                 escolha, prob, melhor_odd = home, prob_casa, max(odds_casa)
             else:
