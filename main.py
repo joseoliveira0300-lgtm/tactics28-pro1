@@ -709,7 +709,7 @@ def processar_basket():
                 "odd_est": melhor_odd, "confianca": prob,
                 "ev": prob * melhor_odd - 1, "emoji": "🏀", "desporto": "Basketball",
             })
-    jogos.sort(key=lambda j: j["confianca"], reverse=True)
+    jogos.sort(key=lambda j: (j["liga"] == "NBA", j["confianca"]), reverse=True)
     return jogos
 
 @bot.message_handler(commands=['jogos'])
