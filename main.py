@@ -65,7 +65,7 @@ LIGAS_API_FOOTBALL = {
 LIGAS_BASKET = {
     "basketball_nba": "NBA",
     "basketball_euroleague": "Euroliga",
-    "basketball_spain_liga_acb": "Liga ACB",
+    "basketball_ncaab": "NCAA",
 }
 
 LIGAS = {
