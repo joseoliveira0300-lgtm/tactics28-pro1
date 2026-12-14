@@ -3,6 +3,7 @@ import logging
 import requests
 import math
 import json
+import html
 from datetime import datetime, timezone
 from scipy.stats import poisson
 from flask import Flask
@@ -98,22 +99,159 @@ class Tactics28QuantEngine:
                     p_fora += p
         return max(0.01, min(0.99, p_casa)), max(0.01, min(0.99, p_empate)), max(0.01, min(0.99, p_fora))
 
+
+# --- DESIGN DAS MENSAGENS ---
+
+def _esc(texto):
+    return html.escape(str(texto))
+
+def barra_confianca(prob, tamanho=10):
+    cheios = max(0, min(tamanho, round(prob * tamanho)))
+    return "🟩" * cheios + "⬜" * (tamanho - cheios)
+
+def nivel_ev(ev):
+    if ev >= 0.15:
+        return "🔥🔥🔥", "VALOR ALTO"
+    if ev >= 0.08:
+        return "🔥🔥", "VALOR BOM"
+    if ev >= 0.03:
+        return "🔥", "VALOR MODERADO"
+    return "⚖️", "VALOR BAIXO"
+
+def formatar_singular(i, op):
+    chamas, nivel = nivel_ev(op['ev'])
+    retorno = 10 * op['odd']
+    lucro = retorno - 10
+    return (
+        f"┏━━━━━━━━━━━━━━━━━━━━┓\n"
+        f"┃  💎 <b>SINGULAR #{i}</b>  {chamas}\n"
+        f"┗━━━━━━━━━━━━━━━━━━━━┛\n"
+        f"🏆 {_esc(op['liga'])}\n\n"
+        f"⚽ <b>{_esc(op['home'])}</b>\n"
+        f"🆚 <b>{_esc(op['away'])}</b>\n\n"
+        f"🎯 <b>APOSTA:</b> {_esc(op['escolha'])}\n"
+        f"💰 <b>Odd:</b> <code>{op['odd']:.2f}</code>   📈 <b>EV:</b> <code>{op['ev']*100:+.1f}%</code> ({nivel})\n\n"
+        f"🧠 <b>Probabilidade do modelo:</b> {op['prob']*100:.0f}%\n"
+        f"{barra_confianca(op['prob'])}\n\n"
+        f"📊 <b>xG esperado:</b> {op['xg_h']:.2f} — {op['xg_f']:.2f}\n"
+        f"💶 <b>Exemplo:</b> 10 € → <b>{retorno:.2f} €</b> (lucro {lucro:.2f} €)\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━"
+    )
+
+def formatar_multipla(top_multipla, titulo="MÚLTIPLA DO DIA"):
+    odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
+    prob_total = math.prod([item['confianca'] for item in top_multipla])
+    retorno = 10 * odd_acumulada
+    msg = (
+        f"┏━━━━━━━━━━━━━━━━━━━━┓\n"
+        f"┃  🎟️ <b>{titulo}</b>\n"
+        f"┃  {len(top_multipla)} jogos combinados\n"
+        f"┗━━━━━━━━━━━━━━━━━━━━┛\n\n"
+    )
+    for idx, leg in enumerate(top_multipla, 1):
+        msg += (
+            f"<b>{idx}.</b> ⚽ <b>{_esc(leg['jogo'])}</b>\n"
+            f"    🎯 {_esc(leg['mercado'])}  ·  Odd <code>{leg['odd_est']:.2f}</code>\n"
+            f"    {barra_confianca(leg['confianca'])} {leg['confianca']*100:.0f}%\n\n"
+        )
+    msg += (
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🚀 <b>ODD TOTAL:</b> <code>{odd_acumulada:.2f}</code>\n"
+        f"🧠 <b>Probabilidade combinada:</b> {prob_total*100:.1f}%\n"
+        f"💶 <b>Exemplo:</b> 10 € → <b>{retorno:.2f} €</b> (lucro {retorno-10:.2f} €)\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🍀 <i>Boa sorte! Aposta com responsabilidade.</i>"
+    )
+    return msg
+
+
+_cache_emblemas = {}
+
+def buscar_emblema(nome_equipa):
+    """Procura o emblema da equipa no TheSportsDB (com cache)."""
+    if nome_equipa in _cache_emblemas:
+        return _cache_emblemas[nome_equipa]
+    url_emblema = None
+    try:
+        res = requests.get(
+            "https://www.thesportsdb.com/api/v1/json/123/searchteams.php",
+            params={"t": nome_equipa},
+            timeout=8,
+        )
+        if res.status_code == 200:
+            equipas = res.json().get("teams") or []
+            for equipa in equipas:
+                if equipa.get("strSport") == "Soccer" and equipa.get("strBadge"):
+                    url_emblema = equipa["strBadge"]
+                    break
+    except Exception as e:
+        logger.warning(f"⚠️ Não foi possível obter o emblema de {nome_equipa}: {e}")
+    _cache_emblemas[nome_equipa] = url_emblema
+    return url_emblema
+
+def enviar_singular(chat_id, i, op):
+    """Envia os emblemas das duas equipas e depois o cartão da aposta."""
+    emblema_casa = buscar_emblema(op['home'])
+    emblema_fora = buscar_emblema(op['away'])
+    emblemas = [e for e in [emblema_casa, emblema_fora] if e]
+    try:
+        if len(emblemas) == 2:
+            media = [
+                telebot.types.InputMediaPhoto(emblema_casa, caption=f"⚽ {op['home']} 🆚 {op['away']}"),
+                telebot.types.InputMediaPhoto(emblema_fora),
+            ]
+            bot.send_media_group(chat_id, media)
+        elif len(emblemas) == 1:
+            bot.send_photo(chat_id, emblemas[0], caption=f"⚽ {op['home']} 🆚 {op['away']}")
+    except Exception as e:
+        logger.warning(f"⚠️ Não foi possível enviar emblemas: {e}")
+    bot.send_message(chat_id, formatar_singular(i, op), parse_mode="HTML")
+
+
+def enviar_multipla(chat_id, top_multipla, titulo="MÚLTIPLA DO DIA", reply_to=None):
+    """Envia os emblemas de todas as equipas da múltipla e depois o cartão."""
+    emblemas = []
+    for leg in top_multipla:
+        for equipa in (leg['home'], leg['away']):
+            emblema = buscar_emblema(equipa)
+            if emblema and emblema not in emblemas:
+                emblemas.append(emblema)
+    try:
+        if len(emblemas) >= 2:
+            media = [telebot.types.InputMediaPhoto(emblemas[0], caption="🎟️ Equipas da múltipla")]
+            media += [telebot.types.InputMediaPhoto(e) for e in emblemas[1:10]]
+            bot.send_media_group(chat_id, media)
+        elif len(emblemas) == 1:
+            bot.send_photo(chat_id, emblemas[0], caption="🎟️ Equipas da múltipla")
+    except Exception as e:
+        logger.warning(f"⚠️ Não foi possível enviar emblemas da múltipla: {e}")
+    if reply_to is not None:
+        bot.reply_to(reply_to, formatar_multipla(top_multipla, titulo), parse_mode="HTML")
+    else:
+        bot.send_message(chat_id, formatar_multipla(top_multipla, titulo), parse_mode="HTML")
+
 # --- COMANDOS DO TELEGRAM ---
 
 @bot.message_handler(commands=['start', 'ajuda'])
 def send_welcome(message):
     texto = (
-        "🤖 *Tactics28Pro — Central de Ajuda* ⚽💎\n\n"
-        "Estou ativo 24/7 na nuvem. Podes usar os seguintes comandos:\n\n"
-        "• /jogos — Análise completa de hoje (Singulares + Múltipla)\n"
-        "• /singulares — Mostra apenas as 4 melhores apostas singulares\n"
-        "• /multipla — Mostra unicamente a combinada de 5 jogos\n"
-        "• /historico — Consulta o balanço e estado das apostas guardadas\n"
-        "• /stats — Mostra a taxa de acerto global (*Win Rate*)\n"
-        "• /bankroll — Sugestão de gestão de banca por aposta\n"
-        "• /ajuda — Mostra esta lista de comandos"
+        "┏━━━━━━━━━━━━━━━━━━━━┓\n"
+        "┃  🤖 <b>TACTICS28 PRO</b> ⚽\n"
+        "┃  <i>Análise preditiva +EV</i>\n"
+        "┗━━━━━━━━━━━━━━━━━━━━┛\n\n"
+        "🟢 <b>Estado:</b> online 24/7\n\n"
+        "📌 <b>Comandos disponíveis:</b>\n\n"
+        "⚽ /jogos — Análise completa de hoje\n"
+        "💎 /singulares — Top 4 apostas singulares\n"
+        "🎟️ /multipla — Combinada do dia\n"
+        "📂 /historico — Apostas guardadas\n"
+        "📈 /stats — Taxa de acerto (win rate)\n"
+        "💰 /bankroll — Gestão de banca\n"
+        "❓ /ajuda — Esta lista\n\n"
+        "━━━━━━━━━━━━━━━━━━━━━━\n"
+        "🍀 <i>Boa sorte! Aposta com responsabilidade.</i>"
     )
-    bot.reply_to(message, texto, parse_mode="Markdown")
+    bot.reply_to(message, texto, parse_mode="HTML")
 
 def processar_dados_dia():
     hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -217,22 +355,16 @@ def processar_dados_dia():
 
 @bot.message_handler(commands=['jogos'])
 def cmd_jogos(message):
-    bot.reply_to(message, "🔍 *A analisar mercados e a calcular xG... Um momento!* ⏳", parse_mode="Markdown")
+    bot.reply_to(message, "🔍 <b>A analisar mercados e a calcular xG...</b> ⏳", parse_mode="HTML")
     top_singulares, top_multipla = processar_dados_dia()
-    
+
     if top_singulares:
-        bot.send_message(message.chat.id, "💎 *TACTICS28 — TOP SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", parse_mode="Markdown")
+        bot.send_message(message.chat.id, "💎 <b>TACTICS28 — TOP SINGULARES</b> 💎", parse_mode="HTML")
         for i, op in enumerate(top_singulares, 1):
-            msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
-            bot.send_message(message.chat.id, msg, parse_mode="Markdown")
+            enviar_singular(message.chat.id, i, op)
 
     if len(top_multipla) >= 1:
-        odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
-        msg_multipla = f"🎟️ *TACTICS28 — MÚLTIPLA DE 5 JOGOS* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        for idx, leg in enumerate(top_multipla, 1):
-            msg_multipla += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}*\n\n"
-        msg_multipla += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
-        bot.send_message(message.chat.id, msg_multipla, parse_mode="Markdown")
+        enviar_multipla(message.chat.id, top_multipla, "MÚLTIPLA DE 5 JOGOS")
 
 @bot.message_handler(commands=['singulares'])
 def cmd_singulares(message):
@@ -240,10 +372,9 @@ def cmd_singulares(message):
     if not top_singulares:
         bot.reply_to(message, "⚠️ Sem singulares disponíveis de momento.")
         return
-    bot.send_message(message.chat.id, "💎 *TACTICS28 — APENAS SINGULARES* 💎\n━━━━━━━━━━━━━━━━━━━━━━", parse_mode="Markdown")
+    bot.send_message(message.chat.id, "💎 <b>TACTICS28 — APENAS SINGULARES</b> 💎", parse_mode="HTML")
     for i, op in enumerate(top_singulares, 1):
-        msg = f"🔥 *SINGULAR #{i}* | {op['liga']}\n\n⚽ *{op['home']} vs {op['away']}*\n🎯 Alvo: *{op['escolha']}* (Odd: `{op['odd']}`)\n📊 xG: Casa `{op['xg_h']:.2f}` | Fora `{op['xg_f']:.2f}`\n📈 EV: `+{op['ev']*100:.2f}%`\n━━━━━━━━━━━━━━━━━━━━━━"
-        bot.send_message(message.chat.id, msg, parse_mode="Markdown")
+        enviar_singular(message.chat.id, i, op)
 
 @bot.message_handler(commands=['multipla'])
 def cmd_multipla(message):
@@ -251,12 +382,7 @@ def cmd_multipla(message):
     if not top_multipla:
         bot.reply_to(message, "⚠️ Sem jogos suficientes para múltipla hoje.")
         return
-    odd_acumulada = round(math.prod([item['odd_est'] for item in top_multipla]), 2)
-    msg = f"🎟️ *TACTICS28 — MÚLTIPLA DO DIA* 🎟️\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-    for idx, leg in enumerate(top_multipla, 1):
-        msg += f"{idx}. ⚽ *{leg['jogo']}*\n   └ 📌 Escolha: *{leg['mercado']}* (Odd est: `{leg['odd_est']}`)\n\n"
-    msg += f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📈 *Odd Total Acumulada:* `{odd_acumulada}`"
-    bot.reply_to(message, msg, parse_mode="Markdown")
+    enviar_multipla(message.chat.id, top_multipla, reply_to=message)
 
 @bot.message_handler(commands=['historico'])
 def cmd_historico(message):
