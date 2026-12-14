@@ -62,6 +62,12 @@ LIGAS_API_FOOTBALL = {
     "soccer_uefa_europa_league": 3,
 }
 
+LIGAS_BASKET = {
+    "basketball_nba": "NBA",
+    "basketball_euroleague": "Euroliga",
+    "basketball_spain_liga_acb": "Liga ACB",
+}
+
 LIGAS = {
     "Premier League 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_epl",
     "La Liga 🇪🇸": "soccer_spain_la_liga",
@@ -284,7 +290,7 @@ def formatar_multipla(top_multipla, titulo="MÚLTIPLA DO DIA"):
     )
     for idx, leg in enumerate(top_multipla, 1):
         msg += (
-            f"<b>{idx}.</b> ⚽ <b>{_esc(leg['jogo'])}</b>\n"
+            f"<b>{idx}.</b> {leg.get('emoji', '⚽')} <b>{_esc(leg['jogo'])}</b>\n"
             f"    🎯 {_esc(leg['mercado'])}  ·  Odd <code>{leg['odd_est']:.2f}</code>\n"
             f"    {barra_confianca(leg['confianca'])} {leg['confianca']*100:.0f}%\n\n"
         )
@@ -301,7 +307,7 @@ def formatar_multipla(top_multipla, titulo="MÚLTIPLA DO DIA"):
 
 _cache_emblemas = {}
 
-def buscar_emblema(nome_equipa):
+def buscar_emblema(nome_equipa, desporto="Soccer"):
     """Procura o emblema da equipa no TheSportsDB (com cache)."""
     if nome_equipa in _cache_emblemas:
         return _cache_emblemas[nome_equipa]
@@ -315,7 +321,7 @@ def buscar_emblema(nome_equipa):
         if res.status_code == 200:
             equipas = res.json().get("teams") or []
             for equipa in equipas:
-                if equipa.get("strSport") == "Soccer" and equipa.get("strBadge"):
+                if equipa.get("strSport") == desporto and equipa.get("strBadge"):
                     url_emblema = equipa["strBadge"]
                     break
     except Exception as e:
@@ -347,7 +353,7 @@ def enviar_multipla(chat_id, top_multipla, titulo="MÚLTIPLA DO DIA", reply_to=N
     emblemas = []
     for leg in top_multipla:
         for equipa in (leg['home'], leg['away']):
-            emblema = buscar_emblema(equipa)
+            emblema = buscar_emblema(equipa, leg.get('desporto', 'Soccer'))
             if emblema and emblema not in emblemas:
                 emblemas.append(emblema)
     try:
@@ -378,6 +384,8 @@ def send_welcome(message):
         "⚽ /jogos — Análise completa de hoje\n"
         "💎 /singulares — Top 4 apostas singulares\n"
         "🎟️ /multipla — Combinada do dia\n"
+        "🏀 /basket — Jogos de basket de hoje\n"
+        "🚀 /super — Super múltipla mista 3 futebol + 3 basket\n"
         "📂 /historico — Apostas guardadas\n"
         "📈 /stats — Taxa de acerto (win rate)\n"
         "💰 /bankroll — Gestão de banca\n"
@@ -537,6 +545,62 @@ def processar_dados_dia():
 
     return top_singulares, top_multipla
 
+
+def processar_basket():
+    """Jogos de basket de hoje: probabilidades justas (de-vig) e melhor odd."""
+    hoje = datetime.now(timezone.utc).date()
+    jogos = []
+    for sport_key, nome_liga in LIGAS_BASKET.items():
+        try:
+            res = requests.get(
+                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds",
+                params={"apiKey": ODDS_API_KEY, "regions": "eu", "markets": "h2h",
+                        "oddsFormat": "decimal"},
+                timeout=15,
+            )
+            if res.status_code != 200:
+                logger.warning(f"⚠️ Odds API basket {sport_key}: HTTP {res.status_code}")
+                continue
+            eventos = res.json()
+        except Exception as e:
+            logger.warning(f"⚠️ Odds API basket {sport_key}: {e}")
+            continue
+        for evento in eventos:
+            try:
+                inicio = datetime.fromisoformat(evento["commence_time"].replace("Z", "+00:00"))
+            except Exception:
+                continue
+            if inicio.date() != hoje:
+                continue
+            home, away = evento["home_team"], evento["away_team"]
+            odds_casa, odds_fora = [], []
+            for bookmaker in evento.get("bookmakers", []):
+                for mercado in bookmaker.get("markets", []):
+                    if mercado.get("key") != "h2h":
+                        continue
+                    for outcome in mercado.get("outcomes", []):
+                        if outcome["name"] == home:
+                            odds_casa.append(outcome["price"])
+                        elif outcome["name"] == away:
+                            odds_fora.append(outcome["price"])
+            if not odds_casa or not odds_fora:
+                continue
+            mediana_casa = sorted(odds_casa)[len(odds_casa) // 2]
+            mediana_fora = sorted(odds_fora)[len(odds_fora) // 2]
+            prob_casa, prob_fora = Tactics28QuantEngine.remover_margem([mediana_casa, mediana_fora])
+            if prob_casa >= prob_fora:
+                escolha, prob, melhor_odd = home, prob_casa, max(odds_casa)
+            else:
+                escolha, prob, melhor_odd = away, prob_fora, max(odds_fora)
+            jogos.append({
+                "jogo": f"{home} vs {away}", "home": home, "away": away,
+                "liga": nome_liga, "mercado": f"Vitória {escolha}",
+                "odd_est": melhor_odd, "confianca": prob,
+                "ev": prob * melhor_odd - 1, "emoji": "🏀", "desporto": "Basketball",
+            })
+    jogos.sort(key=lambda j: j["confianca"], reverse=True)
+    return jogos
+
 @bot.message_handler(commands=['jogos'])
 def cmd_jogos(message):
     bot.reply_to(message, "🔍 <b>A analisar mercados e a calcular xG...</b> ⏳", parse_mode="HTML")
@@ -567,6 +631,27 @@ def cmd_multipla(message):
         bot.reply_to(message, "⚠️ Sem jogos suficientes para múltipla hoje.")
         return
     enviar_multipla(message.chat.id, top_multipla, reply_to=message)
+
+
+@bot.message_handler(commands=['basket'])
+def cmd_basket(message):
+    bot.reply_to(message, "🏀 <b>A analisar jogos de basket...</b> ⏳", parse_mode="HTML")
+    jogos = processar_basket()
+    if not jogos:
+        bot.reply_to(message, "⚠️ Sem jogos de basket disponíveis hoje.")
+        return
+    enviar_multipla(message.chat.id, jogos[:3], "BASKET — TOP 3 DO DIA")
+
+@bot.message_handler(commands=['super'])
+def cmd_super(message):
+    bot.reply_to(message, "🚀 <b>A montar a super múltipla mista 3+3...</b> ⏳", parse_mode="HTML")
+    _, top_multipla = processar_dados_dia()
+    futebol = [dict(leg, emoji="⚽", desporto="Soccer") for leg in top_multipla[:3]]
+    basket = processar_basket()[:3]
+    if len(futebol) < 3 or len(basket) < 3:
+        bot.reply_to(message, "⚠️ Hoje não há jogos suficientes de futebol e basket para a super múltipla 3+3.")
+        return
+    enviar_multipla(message.chat.id, futebol + basket, "SUPER MÚLTIPLA MISTA 3+3")
 
 @bot.message_handler(commands=['historico'])
 def cmd_historico(message):
