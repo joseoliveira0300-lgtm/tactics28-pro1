@@ -178,10 +178,34 @@ class Tactics28QuantEngine:
         return max(0.0, min(maximo, kelly * fracao))
 
 
+
+# --- CACHE DIÁRIA EM FICHEIRO (sobrevive aos reinícios) ---
+CACHE_FILE = "cache_api.json"
+
+def _carregar_cache():
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as f:
+            dados = json.load(f)
+        if dados.get("data") == datetime.now(ZoneInfo("Europe/Brussels")).strftime("%Y-%m-%d"):
+            return dados
+    except Exception:
+        pass
+    return {"data": datetime.now(ZoneInfo("Europe/Brussels")).strftime("%Y-%m-%d"),
+            "equipas": {}, "stats": {}, "basket": {}, "emblemas": {}}
+
+_cache_disco = _carregar_cache()
+
+def _guardar_cache():
+    try:
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(_cache_disco, f, ensure_ascii=False)
+    except Exception as e:
+        logger.warning(f"⚠️ Não foi possível guardar cache: {e}")
+
 # --- API-FOOTBALL: forma e força das equipas (opcional, plano gratuito) ---
 
-_cache_equipas = {}
-_cache_stats = {}
+_cache_equipas = _cache_disco.setdefault('equipas', {})
+_cache_stats = {tuple(k.split('|')): v for k, v in _cache_disco.setdefault('stats', {}).items()}
 
 def _api_football(endpoint, params):
     if not API_FOOTBALL_KEY:
@@ -214,6 +238,7 @@ def _id_equipa(nome):
         if equipa_id is None:
             equipa_id = resposta[0]["team"]["id"]
     _cache_equipas[nome] = equipa_id
+    _guardar_cache()
     return equipa_id
 
 def forca_equipa(nome, sport_key):
@@ -244,6 +269,8 @@ def forca_equipa(nome, sport_key):
             bruto = 0.45 * ataque + 0.35 * defesa + 0.20 * (0.7 + 0.6 * forma_norm)
             fator = max(0.85, min(1.15, bruto))
     _cache_stats[chave] = fator
+    _cache_disco['stats']['|'.join(chave)] = fator
+    _guardar_cache()
     return fator
 
 # --- DESIGN DAS MENSAGENS ---
@@ -312,7 +339,7 @@ def formatar_multipla(top_multipla, titulo="MÚLTIPLA DO DIA"):
     return msg
 
 
-_cache_emblemas = {}
+_cache_emblemas = _cache_disco.setdefault('emblemas', {})
 
 def buscar_emblema(nome_equipa, desporto="Soccer"):
     """Procura o emblema da equipa no TheSportsDB (com cache)."""
@@ -334,6 +361,7 @@ def buscar_emblema(nome_equipa, desporto="Soccer"):
     except Exception as e:
         logger.warning(f"⚠️ Não foi possível obter o emblema de {nome_equipa}: {e}")
     _cache_emblemas[nome_equipa] = url_emblema
+    _guardar_cache()
     return url_emblema
 
 def enviar_singular(chat_id, i, op):
@@ -570,7 +598,7 @@ def processar_dados_dia():
 
 
 
-_cache_basket = {}
+_cache_basket = {tuple(k.split('|')): v for k, v in _cache_disco.setdefault('basket', {}).items()}
 
 def _api_basketball(endpoint, params):
     if not API_BASKETBALL_KEY:
@@ -617,6 +645,8 @@ def forca_equipa_basket(nome, sport_key):
                 bruto = 0.5 * (marcados / 110.0) + 0.5 * (110.0 / sofridos)
                 fator = max(0.90, min(1.10, bruto))
     _cache_basket[chave] = fator
+    _cache_disco['basket']['|'.join(chave)] = fator
+    _guardar_cache()
     return fator
 
 def processar_basket():
