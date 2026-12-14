@@ -14,6 +14,7 @@ logger = logging.getLogger("Tactics28ProInteractive")
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 ODDS_API_KEY = os.getenv("ODDS_API_KEY")
+API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY")
 
 if not TELEGRAM_TOKEN or not ODDS_API_KEY:
     logger.error("❌ ERRO CRÍTICO: TELEGRAM_TOKEN ou ODDS_API_KEY em falta nas variáveis de ambiente!")
@@ -49,6 +50,17 @@ def guardar_historico(historico):
 @app.route('/')
 def home():
     return "Tactics28Pro Bot está online a 24/7 com comandos interativos! 🚀"
+
+LIGAS_API_FOOTBALL = {
+    "soccer_epl": 39,
+    "soccer_spain_la_liga": 140,
+    "soccer_italy_serie_a": 135,
+    "soccer_germany_bundesliga": 78,
+    "soccer_france_ligue_one": 61,
+    "soccer_portugal_primeira_liga": 94,
+    "soccer_uefa_champs_league": 2,
+    "soccer_uefa_europa_league": 3,
+}
 
 LIGAS = {
     "Premier League 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_epl",
@@ -151,6 +163,75 @@ class Tactics28QuantEngine:
         b = odd - 1.0
         kelly = (prob * b - (1.0 - prob)) / b
         return max(0.0, min(maximo, kelly * fracao))
+
+
+# --- API-FOOTBALL: forma e força das equipas (opcional, plano gratuito) ---
+
+_cache_equipas = {}
+_cache_stats = {}
+
+def _api_football(endpoint, params):
+    if not API_FOOTBALL_KEY:
+        return None
+    try:
+        res = requests.get(
+            f"https://v3.football.api-sports.io/{endpoint}",
+            headers={"x-apisports-key": API_FOOTBALL_KEY},
+            params=params,
+            timeout=10,
+        )
+        if res.status_code != 200:
+            logger.warning(f"⚠️ API-Football {endpoint}: HTTP {res.status_code}")
+            return None
+        return res.json().get("response")
+    except Exception as e:
+        logger.warning(f"⚠️ API-Football {endpoint}: {e}")
+        return None
+
+def _id_equipa(nome):
+    if nome in _cache_equipas:
+        return _cache_equipas[nome]
+    resposta = _api_football("teams", {"search": nome})
+    equipa_id = None
+    if resposta:
+        for item in resposta:
+            if item.get("team", {}).get("name", "").lower() == nome.lower():
+                equipa_id = item["team"]["id"]
+                break
+        if equipa_id is None:
+            equipa_id = resposta[0]["team"]["id"]
+    _cache_equipas[nome] = equipa_id
+    return equipa_id
+
+def forca_equipa(nome, sport_key):
+    """Fator de força 0.85–1.15 a partir da forma e média de golos da época."""
+    if not API_FOOTBALL_KEY:
+        return 1.0
+    chave = (nome, sport_key)
+    if chave in _cache_stats:
+        return _cache_stats[chave]
+    fator = 1.0
+    liga_id = LIGAS_API_FOOTBALL.get(sport_key)
+    equipa_id = _id_equipa(nome)
+    if liga_id and equipa_id:
+        epoca = datetime.now(timezone.utc).year
+        if datetime.now(timezone.utc).month < 7:
+            epoca -= 1
+        stats = _api_football("teams/statistics",
+                              {"league": liga_id, "season": epoca, "team": equipa_id})
+        if stats:
+            forma = stats.get("form") or ""
+            pontos = sum(3 if c == "W" else 1 if c == "D" else 0 for c in forma[-5:])
+            forma_norm = pontos / 15.0 if forma else 0.5
+            golos = stats.get("goals", {})
+            media_marcados = float(golos.get("for", {}).get("average", {}).get("total") or 1.3)
+            media_sofridos = float(golos.get("against", {}).get("average", {}).get("total") or 1.3)
+            ataque = media_marcados / 1.35
+            defesa = 1.35 / max(0.4, media_sofridos)
+            bruto = 0.45 * ataque + 0.35 * defesa + 0.20 * (0.7 + 0.6 * forma_norm)
+            fator = max(0.85, min(1.15, bruto))
+    _cache_stats[chave] = fator
+    return fator
 
 # --- DESIGN DAS MENSAGENS ---
 
@@ -381,8 +462,10 @@ def processar_dados_dia():
                 xg_c, xg_f = Tactics28QuantEngine.ajustar_xg(
                     p_mercado_casa, p_mercado_empate, p_mercado_fora, p_over25)
                 fator_fatiga = ContextualEngine.calcular_fator_calendario(commence_time)
-                xg_c *= fator_fatiga
-                xg_f *= fator_fatiga
+                forca_casa = forca_equipa(home, sport_key)
+                forca_fora = forca_equipa(away, sport_key)
+                xg_c *= fator_fatiga * (0.7 + 0.3 * forca_casa / max(0.5, forca_fora))
+                xg_f *= fator_fatiga * (0.7 + 0.3 * forca_fora / max(0.5, forca_casa))
                 p_casa, p_empate, p_fora = Tactics28QuantEngine.simular_poisson_avancado(xg_c, xg_f)
 
                 # EV contra a melhor odd do mercado, não contra a mediana
