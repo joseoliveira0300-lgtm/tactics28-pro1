@@ -9,13 +9,13 @@ permissions:
   contents: write
 concurrency:
  group: tactics28-bot
-  cancel-in-progress: true
+ cancel-in-progress: true
   
 jobs:
   run-tactics28:
     runs-on: ubuntu-latest
-      timeout-minutes: 355
-       steps:
+    timeout-minutes: 355
+     steps:
       - name: Aceder ao Repositório
         uses: actions/checkout@v4
 
