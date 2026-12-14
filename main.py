@@ -478,7 +478,7 @@ def processar_dados_dia():
                 # Probabilidades justas a partir do consenso, sem margem
                 justas = Tactics28QuantEngine.remover_margem(
                     [mediana(odds_casa), mediana(odds_empate), mediana(odds_fora)])
-                if not justas:
+                if not justas or len(justas) != 3:
                     continue
                 p_mercado_casa, p_mercado_empate, p_mercado_fora = justas
 
@@ -660,7 +660,10 @@ def processar_basket():
                 continue
             mediana_casa = sorted(odds_casa)[len(odds_casa) // 2]
             mediana_fora = sorted(odds_fora)[len(odds_fora) // 2]
-            prob_casa, prob_fora = Tactics28QuantEngine.remover_margem([mediana_casa, mediana_fora])
+            justas_basket = Tactics28QuantEngine.remover_margem([mediana_casa, mediana_fora])
+            if not justas_basket or len(justas_basket) != 2:
+                continue
+            prob_casa, prob_fora = justas_basket
             forca_casa = forca_equipa_basket(home, sport_key)
             forca_fora = forca_equipa_basket(away, sport_key)
             ajuste = 0.85 + 0.15 * forca_casa / max(0.5, forca_fora)
