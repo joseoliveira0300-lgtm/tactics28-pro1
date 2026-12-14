@@ -5,6 +5,7 @@ import math
 import json
 import html
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from scipy.stats import poisson
 from flask import Flask
 import telebot
@@ -401,6 +402,18 @@ def send_welcome(message):
     )
     bot.reply_to(message, texto, parse_mode="HTML")
 
+
+def dentro_do_dia(inicio):
+    """Jogos do dia (hora da Bélgica), incluindo a madrugada NBA até às 08:00."""
+    agora = datetime.now(timezone.utc)
+    if inicio < agora - timedelta(hours=2):
+        return False
+    local = inicio.astimezone(ZoneInfo("Europe/Brussels"))
+    hoje_local = agora.astimezone(ZoneInfo("Europe/Brussels")).date()
+    if local.date() == hoje_local:
+        return True
+    return local.date() == hoje_local + timedelta(days=1) and local.hour < 8
+
 def processar_dados_dia():
     hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     singulares = []
@@ -422,8 +435,7 @@ def processar_dados_dia():
                     inicio = datetime.fromisoformat(commence_time.replace("Z", "+00:00"))
                 except Exception:
                     continue
-                agora = datetime.now(timezone.utc)
-                if not (agora - timedelta(hours=2) <= inicio <= agora + timedelta(hours=30)):
+                if not dentro_do_dia(inicio):
                     continue
                 
                 home = jogo.get('home_team')
@@ -631,8 +643,7 @@ def processar_basket():
                 inicio = datetime.fromisoformat(evento["commence_time"].replace("Z", "+00:00"))
             except Exception:
                 continue
-            agora = datetime.now(timezone.utc)
-            if not (agora - timedelta(hours=2) <= inicio <= agora + timedelta(hours=30)):
+            if not dentro_do_dia(inicio):
                 continue
             home, away = evento["home_team"], evento["away_team"]
             odds_casa, odds_fora = [], []
