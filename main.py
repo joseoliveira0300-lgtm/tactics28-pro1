@@ -4,7 +4,7 @@ import requests
 import math
 import json
 import html
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from scipy.stats import poisson
 from flask import Flask
 import telebot
@@ -418,7 +418,12 @@ def processar_dados_dia():
                 
             for jogo in jogos:
                 commence_time = jogo.get('commence_time', '')
-                if not commence_time.startswith(hoje_str):
+                try:
+                    inicio = datetime.fromisoformat(commence_time.replace("Z", "+00:00"))
+                except Exception:
+                    continue
+                agora = datetime.now(timezone.utc)
+                if not (agora - timedelta(hours=2) <= inicio <= agora + timedelta(hours=30)):
                     continue
                 
                 home = jogo.get('home_team')
@@ -626,7 +631,8 @@ def processar_basket():
                 inicio = datetime.fromisoformat(evento["commence_time"].replace("Z", "+00:00"))
             except Exception:
                 continue
-            if inicio.date() != hoje:
+            agora = datetime.now(timezone.utc)
+            if not (agora - timedelta(hours=2) <= inicio <= agora + timedelta(hours=30)):
                 continue
             home, away = evento["home_team"], evento["away_team"]
             odds_casa, odds_fora = [], []
