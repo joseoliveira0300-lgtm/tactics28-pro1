@@ -72,24 +72,25 @@ class ContextualEngine:
         except Exception:
             return 1.00
 
+
 class Tactics28QuantEngine:
-    @staticmethod
-    def avaliar_jogo_com_contexto(odd_casa: float, odd_fora: float, commence_time: str):
-        p_raw_casa = 1.0 / odd_casa
-        p_raw_fora = 1.0 / odd_fora
-        total = p_raw_casa + p_raw_fora + 0.12
-        p_c = p_raw_casa / total
-        p_f = p_raw_fora / total
-        fator_fatiga = ContextualEngine.calcular_fator_calendario(commence_time)
-        xg_c = max(0.6, min(3.2, (1.2 + (p_c - 0.4) * 2.5) * fator_fatiga))
-        xg_f = max(0.5, min(2.8, (1.0 + (p_f - 0.3) * 2.0) * fator_fatiga))
-        return xg_c, xg_f
+    """Motor v2: probabilidades sem margem do mercado + xG ajustado por Poisson.
+
+    Em vez de inventar xG a partir de uma fórmula fixa, o motor:
+    1. Remove a margem da casa de apostas (de-vig) das odds 1X2 de
+       vários bookmakers, usando a mediana do mercado.
+    2. Ajusta os golos esperados (lambda casa/fora) para que o modelo
+       de Poisson reproduza essas probabilidades e a linha de
+       mais/menos 2.5 golos, quando disponível.
+    3. Calcula EV comparando a probabilidade do modelo com a MELHOR
+       odd disponível entre os bookmakers.
+    """
 
     @staticmethod
-    def simular_poisson_avancado(xg_casa, xg_fora):
-        p_casa, p_empate, p_fora = 0.0, 0.0, 0.0
-        for h in range(8):
-            for a in range(8):
+    def _poisson_probs(xg_casa, xg_fora):
+        p_casa = p_empate = p_fora = p_over25 = 0.0
+        for h in range(10):
+            for a in range(10):
                 p = poisson.pmf(h, xg_casa) * poisson.pmf(a, xg_fora)
                 if h > a:
                     p_casa += p
@@ -97,8 +98,59 @@ class Tactics28QuantEngine:
                     p_empate += p
                 else:
                     p_fora += p
-        return max(0.01, min(0.99, p_casa)), max(0.01, min(0.99, p_empate)), max(0.01, min(0.99, p_fora))
+                if h + a >= 3:
+                    p_over25 += p
+        return p_casa, p_empate, p_fora, p_over25
 
+    @staticmethod
+    def simular_poisson_avancado(xg_casa, xg_fora):
+        p_casa, p_empate, p_fora, _ = Tactics28QuantEngine._poisson_probs(xg_casa, xg_fora)
+        return (max(0.01, min(0.99, p_casa)),
+                max(0.01, min(0.99, p_empate)),
+                max(0.01, min(0.99, p_fora)))
+
+    @staticmethod
+    def remover_margem(odds):
+        """Converte odds decimais em probabilidades justas (sem margem)."""
+        inversos = [1.0 / o for o in odds if o and o > 1.0]
+        total = sum(inversos)
+        if total <= 0:
+            return None
+        return [i / total for i in inversos]
+
+    @staticmethod
+    def ajustar_xg(p_casa_alvo, p_empate_alvo, p_fora_alvo, p_over25_alvo=None):
+        """Procura os lambdas que melhor reproduzem as probabilidades do mercado."""
+        melhor = None
+        lam_c = 1.35
+        lam_f = 1.10
+        # Descida de coordenadas com passos decrescentes (sem dependências extra)
+        for passo in (0.4, 0.2, 0.1, 0.05, 0.025, 0.01):
+            melhorou = True
+            while melhorou:
+                melhorou = False
+                for dc, df in ((passo, 0), (-passo, 0), (0, passo), (0, -passo),
+                               (passo, passo), (-passo, -passo), (passo, -passo), (-passo, passo)):
+                    cand_c = min(4.0, max(0.15, lam_c + dc))
+                    cand_f = min(4.0, max(0.15, lam_f + df))
+                    p_c, p_e, p_f, p_o = Tactics28QuantEngine._poisson_probs(cand_c, cand_f)
+                    erro = (p_c - p_casa_alvo) ** 2 + (p_e - p_empate_alvo) ** 2 + (p_f - p_fora_alvo) ** 2
+                    if p_over25_alvo is not None:
+                        erro += 0.7 * (p_o - p_over25_alvo) ** 2
+                    if melhor is None or erro < melhor[0]:
+                        melhor = (erro, cand_c, cand_f)
+                        lam_c, lam_f = cand_c, cand_f
+                        melhorou = True
+        return lam_c, lam_f
+
+    @staticmethod
+    def stake_kelly(prob, odd, fracao=0.25, maximo=0.03):
+        """Kelly fracionado: fração da banca sugerida, com teto de segurança."""
+        if odd <= 1.0:
+            return 0.0
+        b = odd - 1.0
+        kelly = (prob * b - (1.0 - prob)) / b
+        return max(0.0, min(maximo, kelly * fracao))
 
 # --- DESIGN DAS MENSAGENS ---
 
@@ -135,6 +187,7 @@ def formatar_singular(i, op):
         f"{barra_confianca(op['prob'])}\n\n"
         f"📊 <b>xG esperado:</b> {op['xg_h']:.2f} — {op['xg_f']:.2f}\n"
         f"💶 <b>Exemplo:</b> 10 € → <b>{retorno:.2f} €</b> (lucro {lucro:.2f} €)\n"
+        f"🏦 <b>Stake sugerida:</b> {op.get('stake', 0)*100:.1f}% da banca (Kelly ¼)\n"
         f"━━━━━━━━━━━━━━━━━━━━━━"
     )
 
@@ -259,7 +312,7 @@ def processar_dados_dia():
     mercado_multipla = []
     
     for nome_liga, sport_key in LIGAS.items():
-        url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h&oddsFormat=decimal"
+        url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal"
         try:
             res = requests.get(url, timeout=10)
             if res.status_code != 200:
@@ -278,31 +331,79 @@ def processar_dados_dia():
                 bookmakers = jogo.get('bookmakers', [])
                 if not bookmakers:
                     continue
-                    
-                outcomes = bookmakers[0]['markets'][0]['outcomes']
-                odd_casa = next((o['price'] for o in outcomes if o['name'] == home), None)
-                odd_fora = next((o['price'] for o in outcomes if o['name'] == away), None)
-                
-                if not odd_casa or not odd_fora:
+
+                # Consenso do mercado (mediana) + melhor odd disponível
+                odds_casa, odds_empate, odds_fora = [], [], []
+                odds_over, odds_under = [], []
+                for casa_apostas in bookmakers:
+                    for mercado in casa_apostas.get('markets', []):
+                        outcomes = mercado.get('outcomes', [])
+                        if mercado.get('key') == 'h2h':
+                            for o in outcomes:
+                                if o['name'] == home:
+                                    odds_casa.append(o['price'])
+                                elif o['name'] == away:
+                                    odds_fora.append(o['price'])
+                                elif o['name'] == 'Draw':
+                                    odds_empate.append(o['price'])
+                        elif mercado.get('key') == 'totals':
+                            for o in outcomes:
+                                if o.get('point') == 2.5 and o['name'] == 'Over':
+                                    odds_over.append(o['price'])
+                                elif o.get('point') == 2.5 and o['name'] == 'Under':
+                                    odds_under.append(o['price'])
+
+                if not odds_casa or not odds_fora or not odds_empate:
                     continue
-                
-                xg_c, xg_f = Tactics28QuantEngine.avaliar_jogo_com_contexto(odd_casa, odd_fora, commence_time)
+
+                def mediana(valores):
+                    ordenados = sorted(valores)
+                    meio = len(ordenados) // 2
+                    if len(ordenados) % 2:
+                        return ordenados[meio]
+                    return (ordenados[meio - 1] + ordenados[meio]) / 2
+
+                # Probabilidades justas a partir do consenso, sem margem
+                justas = Tactics28QuantEngine.remover_margem(
+                    [mediana(odds_casa), mediana(odds_empate), mediana(odds_fora)])
+                if not justas:
+                    continue
+                p_mercado_casa, p_mercado_empate, p_mercado_fora = justas
+
+                p_over25 = None
+                if odds_over and odds_under:
+                    justas_totais = Tactics28QuantEngine.remover_margem(
+                        [mediana(odds_over), mediana(odds_under)])
+                    if justas_totais:
+                        p_over25 = justas_totais[0]
+
+                # xG ajustado para reproduzir o mercado (1X2 + linha de golos)
+                xg_c, xg_f = Tactics28QuantEngine.ajustar_xg(
+                    p_mercado_casa, p_mercado_empate, p_mercado_fora, p_over25)
+                fator_fatiga = ContextualEngine.calcular_fator_calendario(commence_time)
+                xg_c *= fator_fatiga
+                xg_f *= fator_fatiga
                 p_casa, p_empate, p_fora = Tactics28QuantEngine.simular_poisson_avancado(xg_c, xg_f)
-                
+
+                # EV contra a melhor odd do mercado, não contra a mediana
+                odd_casa = max(odds_casa)
+                odd_fora = max(odds_fora)
                 ev_casa = (p_casa * odd_casa) - 1.0
                 ev_fora = (p_fora * odd_fora) - 1.0
 
-                if odd_casa <= 4.20:
+                if odd_casa <= 4.20 and ev_casa > 0:
                     singulares.append({
                         "liga": nome_liga, "home": home, "away": away,
                         "escolha": f"Vitória de {home}", "odd": odd_casa,
-                        "prob": p_casa, "ev": ev_casa, "xg_h": xg_c, "xg_f": xg_f
+                        "prob": p_casa, "ev": ev_casa, "xg_h": xg_c, "xg_f": xg_f,
+                        "stake": Tactics28QuantEngine.stake_kelly(p_casa, odd_casa)
                     })
-                if odd_fora <= 4.20:
+                if odd_fora <= 4.20 and ev_fora > 0:
                     singulares.append({
                         "liga": nome_liga, "home": home, "away": away,
                         "escolha": f"Vitória de {away}", "odd": odd_fora,
-                        "prob": p_fora, "ev": ev_fora, "xg_h": xg_c, "xg_f": xg_f
+                        "prob": p_fora, "ev": ev_fora, "xg_h": xg_c, "xg_f": xg_f,
+                        "stake": Tactics28QuantEngine.stake_kelly(p_fora, odd_fora)
                     })
 
                 p_1x = p_casa + p_empate
