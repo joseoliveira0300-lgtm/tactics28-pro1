@@ -62,6 +62,9 @@ LIGAS_API_FOOTBALL = {
     "soccer_portugal_primeira_liga": 94,
     "soccer_uefa_champs_league": 2,
     "soccer_uefa_europa_league": 3,
+    "soccer_saudi_arabia_pro_league": 307,
+    "soccer_italy_coppa_italia": 137,
+    "soccer_spain_copa_del_rey": 143,
 }
 
 LIGAS_BASKET = {
@@ -82,7 +85,10 @@ LIGAS = {
     "Ligue 1 🇫🇷": "soccer_france_ligue_one",
     "Portugal Primeira 🇵🇹": "soccer_portugal_primeira_liga",
     "Champions League 🇪🇺": "soccer_uefa_champs_league",
-    "Europa League 🇪🇺": "soccer_uefa_europa_league"
+    "Europa League 🇪🇺": "soccer_uefa_europa_league",
+    "Saudi Pro League 🇸🇦": "soccer_saudi_arabia_pro_league",
+    "Coppa Italia 🇮🇹": "soccer_italy_coppa_italia",
+    "Copa del Rey 🇪🇸": "soccer_spain_copa_del_rey"
 }
 
 class ContextualEngine:
