@@ -519,6 +519,10 @@ def obter_jogos_dia(dia_str):
     jogos = []
     for liga_id, epoca in ligas_presentes.items():
         odds_resp = _api_football("odds", {"league": liga_id, "season": epoca, "date": dia_str}) or []
+        logger.info(f"🔎 odds liga {liga_id} época {epoca} {dia_str}: {len(odds_resp)} registos")
+        if not odds_resp:
+            odds_resp = _api_football("odds", {"league": liga_id, "season": epoca}) or []
+            logger.info(f"🔎 odds liga {liga_id} sem data: {len(odds_resp)} registos")
         for item in odds_resp:
             fid = item.get("fixture", {}).get("id")
             base = info.get(fid)
