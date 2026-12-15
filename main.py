@@ -584,7 +584,7 @@ def processar_dados_dia(dias_offset=0):
     singulares.sort(key=lambda x: (x["ev"], x["prob"]), reverse=True)
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
     
-    top_multipla = mercado_multipla[:5]
+    top_multipla = mercado_multipla[:7]
     jogos_multipla_ids = {f"{item['home']}_{item['away']}" for item in top_multipla}
     # Top 8 singulares, um por jogo, ordenadas por EV (melhor valor primeiro)
     top_singulares = []
@@ -760,6 +760,7 @@ def cmd_jogos(message):
 
 @bot.message_handler(commands=['singulares'])
 def cmd_singulares(message):
+    bot.reply_to(message, \"💎 <b>A analisar as singulares...</b> ⏳\", parse_mode=\"HTML\")
     top_singulares, _ = processar_dados_dia()
     if not top_singulares:
         bot.reply_to(message, "⚠️ Sem singulares disponíveis de momento.")
@@ -770,6 +771,7 @@ def cmd_singulares(message):
 
 @bot.message_handler(commands=['multipla'])
 def cmd_multipla(message):
+    bot.reply_to(message, "🎟️ <b>A analisar e montar a múltipla...</b> ⏳", parse_mode="HTML")
     texto_cmd = (message.text or "").lower()
     amanha = "amanha" in texto_cmd or "amanhã" in texto_cmd
     _, top_multipla = processar_dados_dia(dias_offset=1 if amanha else 0)
