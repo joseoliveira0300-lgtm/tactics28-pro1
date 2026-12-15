@@ -434,7 +434,7 @@ def send_welcome(message):
         "🟢 <b>Estado:</b> online 24/7\n\n"
         "📌 <b>Comandos disponíveis:</b>\n\n"
         "⚽ /jogos — Análise completa de hoje\n"
-        "💎 /singulares — Top 4 apostas singulares\n"
+        "💎 /singulares — Top 8 apostas singulares\n"
         "🎟️ /multipla — Combinada do dia\n"
         "🏀 /basket — Jogos de basket de hoje\n"
         "🚀 /super — Super múltipla mista 3 futebol + 3 basket\n"
@@ -550,14 +550,14 @@ def processar_dados_dia():
                 ev_casa = (p_casa * odd_casa) - 1.0
                 ev_fora = (p_fora * odd_fora) - 1.0
 
-                if odd_casa <= 4.20 and ev_casa > 0:
+                if odd_casa <= 4.20:
                     singulares.append({
                         "liga": nome_liga, "home": home, "away": away,
                         "escolha": f"Vitória de {home}", "odd": odd_casa,
                         "prob": p_casa, "ev": ev_casa, "xg_h": xg_c, "xg_f": xg_f,
                         "stake": Tactics28QuantEngine.stake_kelly(p_casa, odd_casa)
                     })
-                if odd_fora <= 4.20 and ev_fora > 0:
+                if odd_fora <= 4.20:
                     singulares.append({
                         "liga": nome_liga, "home": home, "away": away,
                         "escolha": f"Vitória de {away}", "odd": odd_fora,
@@ -584,12 +584,17 @@ def processar_dados_dia():
     
     top_multipla = mercado_multipla[:5]
     jogos_multipla_ids = {f"{item['home']}_{item['away']}" for item in top_multipla}
-    top_singulares = [s for s in singulares if f"{s['home']}_{s['away']}" not in jogos_multipla_ids][:4]
-    
-    if len(top_singulares) < 4:
-        for s in singulares:
-            if s not in top_singulares and len(top_singulares) < 4:
-                top_singulares.append(s)
+    # Top 8 singulares, um por jogo, ordenadas por EV (melhor valor primeiro)
+    top_singulares = []
+    jogos_vistos = set()
+    for s in singulares:
+        jogo_id = f"{s['home']}_{s['away']}"
+        if jogo_id in jogos_vistos:
+            continue
+        jogos_vistos.add(jogo_id)
+        top_singulares.append(s)
+        if len(top_singulares) >= 8:
+            break
 
     # Registar novas apostas no histórico com IDs únicos
     historico_atual = carregar_historico()
