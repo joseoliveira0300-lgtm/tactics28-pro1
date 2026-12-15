@@ -492,22 +492,84 @@ def obter_odds(url, ttl=3600):
     _cache_odds[url] = (agora, dados)
     return dados
 
+_cache_jogos_dia = {}
+def obter_jogos_dia(dia_str):
+    """Jogos+odds do dia via API-Football (cache 60 min). Devolve lista normalizada."""
+    import time as _t
+    entrada = _cache_jogos_dia.get(dia_str)
+    if entrada and _t.time() - entrada[0] < 3600:
+        return entrada[1]
+    fixtures = _api_football("fixtures", {"date": dia_str}) or []
+    ligas_por_id = {v: k for k, v in LIGAS_API_FOOTBALL.items()}
+    nomes_por_key = {v: k for k, v in LIGAS.items()}
+    info = {}
+    ligas_presentes = {}
+    for f in fixtures:
+        liga_id = f.get("league", {}).get("id")
+        if liga_id not in ligas_por_id:
+            continue
+        sport_key = ligas_por_id[liga_id]
+        info[f["fixture"]["id"]] = {
+            "home": f["teams"]["home"]["name"], "away": f["teams"]["away"]["name"],
+            "commence_time": f["fixture"]["date"], "sport_key": sport_key,
+            "nome_liga": nomes_por_key.get(sport_key, sport_key),
+            "epoca": f["league"].get("season"),
+        }
+        ligas_presentes[liga_id] = f["league"].get("season")
+    jogos = []
+    for liga_id, epoca in ligas_presentes.items():
+        odds_resp = _api_football("odds", {"league": liga_id, "season": epoca, "date": dia_str}) or []
+        for item in odds_resp:
+            fid = item.get("fixture", {}).get("id")
+            base = info.get(fid)
+            if not base:
+                continue
+            bookmakers = []
+            for casa in item.get("bookmakers", []):
+                markets = []
+                for aposta in casa.get("bets", []):
+                    if aposta.get("name") == "Match Winner":
+                        outcomes = []
+                        for v in aposta.get("values", []):
+                            nome = {"Home": base["home"], "Away": base["away"], "Draw": "Draw"}.get(v.get("value"))
+                            if nome:
+                                try: outcomes.append({"name": nome, "price": float(v["odd"])})
+                                except Exception: pass
+                        if outcomes: markets.append({"key": "h2h", "outcomes": outcomes})
+                    elif aposta.get("name") == "Goals Over/Under":
+                        outcomes = []
+                        for v in aposta.get("values", []):
+                            val = str(v.get("value", ""))
+                            if val in ("Over 2.5", "Under 2.5"):
+                                try: outcomes.append({"name": val.split()[0], "price": float(v["odd"]), "point": 2.5})
+                                except Exception: pass
+                        if outcomes: markets.append({"key": "totals", "outcomes": outcomes})
+                if markets: bookmakers.append({"markets": markets})
+            if bookmakers:
+                jogo = dict(base); jogo["bookmakers"] = bookmakers
+                jogos.append(jogo)
+    logger.info(f"⚽ API-Football {dia_str}: {len(jogos)} jogos com odds em {len(ligas_presentes)} ligas")
+    _cache_jogos_dia[dia_str] = (_t.time(), jogos)
+    return jogos
+
 def processar_dados_dia(dias_offset=0):
     dia_alvo = datetime.now(ZoneInfo("Europe/Brussels")).date() + timedelta(days=dias_offset)
     hoje_str = dia_alvo.strftime("%Y-%m-%d")
     singulares = []
     mercado_multipla = []
     
-    for nome_liga, sport_key in LIGAS.items():
-        url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal"
+    jogos_todos = obter_jogos_dia(hoje_str)
+    # madrugada do dia seguinte (NBA-style): incluir fixtures até às 08:00
+    try:
+        dia_seg = (dia_alvo + timedelta(days=1)).strftime("%Y-%m-%d")
+        jogos_todos = jogos_todos + obter_jogos_dia(dia_seg)
+    except Exception:
+        pass
+    for jogo in jogos_todos:
+        nome_liga = jogo.get("nome_liga", "")
+        sport_key = jogo.get("sport_key", "")
         try:
-            jogos = obter_odds(url)
-            if jogos is None:
-                continue
-            if not isinstance(jogos, list):
-                continue
-                
-            for jogo in jogos:
+            if True:
                 commence_time = jogo.get('commence_time', '')
                 try:
                     inicio = datetime.fromisoformat(commence_time.replace("Z", "+00:00"))
@@ -516,8 +578,8 @@ def processar_dados_dia(dias_offset=0):
                 if not dentro_do_dia(inicio, dias_offset):
                     continue
                 
-                home = jogo.get('home_team')
-                away = jogo.get('away_team')
+                home = jogo.get('home')
+                away = jogo.get('away')
                 bookmakers = jogo.get('bookmakers', [])
                 if not bookmakers:
                     continue
@@ -610,7 +672,7 @@ def processar_dados_dia(dias_offset=0):
                 elif p_x2 >= 0.65:
                     mercado_multipla.append({"jogo": f"{home} vs {away}", "home": home, "away": away, "mercado": f"X2 ({away} ou Empate)", "odd_est": 1.38, "confianca": p_x2})
         except Exception as e:
-            logger.error(f"Erro na liga {nome_liga}: {e}")
+            logger.error(f"Erro no jogo {nome_liga}: {e}")
 
     singulares.sort(key=lambda x: (x["ev"], x["prob"]), reverse=True)
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
@@ -726,16 +788,58 @@ def forca_equipa_basket(nome, sport_key):
     _guardar_cache()
     return fator
 
+_cache_basket_dia = {}
+def obter_eventos_basket(sport_key):
+    """Eventos+odds basket via API-Basketball (cache 60 min), formato normalizado."""
+    import time as _t
+    entrada = _cache_basket_dia.get(sport_key)
+    if entrada and _t.time() - entrada[0] < 3600:
+        return entrada[1]
+    liga_id = LIGAS_API_BASKETBALL[sport_key]
+    epoca = datetime.now(timezone.utc).year
+    if datetime.now(timezone.utc).month < 10:
+        epoca -= 1
+    eventos = []
+    hoje_bx = datetime.now(ZoneInfo("Europe/Brussels")).date()
+    for delta in (0, 1):
+        dia = (hoje_bx + timedelta(days=delta)).strftime("%Y-%m-%d")
+        jogos_resp = _api_basketball("games", {"league": liga_id, "season": epoca, "date": dia}) or []
+        info = {g["id"]: g for g in jogos_resp}
+        if not info:
+            continue
+        odds_resp = _api_basketball("odds", {"league": liga_id, "season": epoca, "date": dia}) or []
+        for item in odds_resp:
+            gid = item.get("game", {}).get("id")
+            g = info.get(gid)
+            if not g:
+                continue
+            home = g["teams"]["home"]["name"]; away = g["teams"]["away"]["name"]
+            bookmakers = []
+            for casa in item.get("bookmakers", []):
+                outcomes = []
+                for aposta in casa.get("bets", []):
+                    if aposta.get("name") in ("Home/Away", "Match Winner", "Money Line"):
+                        for v in aposta.get("values", []):
+                            nome = {"Home": home, "Away": away}.get(v.get("value"))
+                            if nome:
+                                try: outcomes.append({"name": nome, "price": float(v["odd"])})
+                                except Exception: pass
+                if outcomes:
+                    bookmakers.append({"markets": [{"key": "h2h", "outcomes": outcomes}]})
+            if bookmakers:
+                eventos.append({"commence_time": g["date"], "home_team": home,
+                                "away_team": away, "bookmakers": bookmakers})
+    logger.info(f"🏀 API-Basketball {sport_key}: {len(eventos)} jogos com odds")
+    _cache_basket_dia[sport_key] = (_t.time(), eventos)
+    return eventos
+
 def processar_basket():
     """Jogos de basket de hoje: probabilidades justas (de-vig) e melhor odd."""
     hoje = datetime.now(timezone.utc).date()
     jogos = []
     for sport_key, nome_liga in LIGAS_BASKET.items():
         try:
-            eventos = obter_odds(
-                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu,us&markets=h2h&oddsFormat=decimal")
-            if eventos is None:
-                continue
+            eventos = obter_eventos_basket(sport_key)
         except Exception as e:
             logger.warning(f"⚠️ Odds API basket {sport_key}: {e}")
             continue
