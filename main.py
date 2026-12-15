@@ -603,15 +603,17 @@ def processar_dados_dia():
         novas.append({
             "id": f"{hoje_str}_{op['home']}_{op['away']}_sing".replace(" ", "_"),
             "data": hoje_str, "tipo": "Singular", "home": op["home"], "away": op["away"],
-            "escolha": op["escolha"], "odd": op["odd"], "status": "PENDING", "placar": None
+            "escolha": op["escolha"], "odd": op["odd"], "prob": op.get("prob"), "status": "PENDING", "placar": None
         })
     for leg in top_multipla:
         novas.append({
             "id": f"{hoje_str}_{leg['home']}_{leg['away']}_mult".replace(" ", "_"),
             "data": hoje_str, "tipo": "Múltipla", "home": leg["home"], "away": leg["away"],
-            "escolha": leg["mercado"], "odd": leg["odd_est"], "status": "PENDING", "placar": None
+            "escolha": leg["mercado"], "odd": leg["odd_est"], "prob": leg.get("confianca"), "status": "PENDING", "placar": None
         })
     
+    ids_existentes = {i.get("id") for i in historico_atual}
+    novas = [n for n in novas if n["id"] not in ids_existentes]
     if novas:
         historico_atual.extend(novas)
         guardar_historico(historico_atual)
@@ -787,8 +789,85 @@ def cmd_super(message):
         return
     enviar_multipla(message.chat.id, futebol + basket, "SUPER MÚLTIPLA MISTA 3+3")
 
+
+# --- Fase 2: resolução automática e medição ---
+import unicodedata as _ud
+
+def _norm_nome(nome):
+    nome = _ud.normalize("NFKD", str(nome or ""))
+    nome = "".join(c for c in nome if not _ud.combining(c)).lower()
+    for lixo in [" fc", " cf", " sc", " ac", " club", " de ", "the "]:
+        nome = nome.replace(lixo, " ")
+    return " ".join(nome.replace("-", " ").replace(".", " ").split())
+
+def _mesma_equipa(a, b):
+    na, nb = _norm_nome(a), _norm_nome(b)
+    if not na or not nb:
+        return False
+    if na in nb or nb in na:
+        return True
+    ta, tb = set(na.split()), set(nb.split())
+    return len(ta & tb) >= max(1, min(len(ta), len(tb)) - 0) and len(ta & tb) >= 1 and (ta <= tb or tb <= ta or len(ta & tb) >= 2)
+
+def _avaliar_escolha(item, golos_casa, golos_fora):
+    escolha = item.get("escolha", "")
+    if escolha.startswith("1X"):
+        return golos_casa >= golos_fora
+    if escolha.startswith("X2"):
+        return golos_fora >= golos_casa
+    if "(1)" in escolha or _mesma_equipa(escolha.replace("Vitória de ", ""), item.get("home", "")):
+        return golos_casa > golos_fora
+    if "(2)" in escolha or _mesma_equipa(escolha.replace("Vitória de ", ""), item.get("away", "")):
+        return golos_fora > golos_casa
+    return None
+
+def resolver_historico():
+    """Marca GREEN/RED nas apostas pendentes com jogo terminado. Devolve nº resolvidas agora."""
+    hist = carregar_historico()
+    pendentes = [i for i in hist if i.get("status") == "PENDING" and i.get("data")]
+    if not pendentes:
+        return 0
+    hoje = datetime.now(ZoneInfo("Europe/Brussels")).strftime("%Y-%m-%d")
+    resolvidas = 0
+    por_data = {}
+    for i in pendentes:
+        if i["data"] <= hoje:
+            por_data.setdefault(i["data"], []).append(i)
+    for data, itens in por_data.items():
+        jogos = []
+        resp = _api_football("fixtures", {"date": data})
+        if resp:
+            for j in resp:
+                estado = (j.get("fixture", {}).get("status", {}) or {}).get("short")
+                if estado in ("FT", "AET", "PEN"):
+                    jogos.append((j["teams"]["home"]["name"], j["teams"]["away"]["name"],
+                                  j["goals"]["home"], j["goals"]["away"]))
+        resp_b = _api_basketball("games", {"date": data})
+        if resp_b:
+            for j in resp_b:
+                estado = (j.get("status", {}) or {}).get("short")
+                if estado in ("FT", "AOT"):
+                    jogos.append((j["teams"]["home"]["name"], j["teams"]["away"]["name"],
+                                  (j["scores"]["home"] or {}).get("total"),
+                                  (j["scores"]["away"] or {}).get("total")))
+        for item in itens:
+            for casa, fora, gc, gf in jogos:
+                if gc is None or gf is None:
+                    continue
+                if _mesma_equipa(item["home"], casa) and _mesma_equipa(item["away"], fora):
+                    ganhou = _avaliar_escolha(item, gc, gf)
+                    if ganhou is not None:
+                        item["status"] = "GREEN" if ganhou else "RED"
+                        item["placar"] = f"{gc}-{gf}"
+                        resolvidas += 1
+                    break
+    if resolvidas:
+        guardar_historico(hist)
+    return resolvidas
+
 @bot.message_handler(commands=['historico'])
 def cmd_historico(message):
+    resolver_historico()
     hist = carregar_historico()
     if not hist:
         bot.reply_to(message, "📂 O histórico de apostas está vazio.")
@@ -802,6 +881,7 @@ def cmd_historico(message):
 
 @bot.message_handler(commands=['stats'])
 def cmd_stats(message):
+    resolver_historico()
     hist = carregar_historico()
     resolvidas = [i for i in hist if i["status"] in ["GREEN", "RED"]]
     if not resolvidas:
@@ -809,18 +889,31 @@ def cmd_stats(message):
         return
     
     greens = len([i for i in resolvidas if i["status"] == "GREEN"])
-    reds = len([i for i in resolvidas if i["status"] == "RED"])
-    total = greens + reds
+    reds = len(resolvidas) - greens
+    total = len(resolvidas)
     win_rate = (greens / total) * 100 if total > 0 else 0
-    
+    lucro = sum((10 * (i.get("odd", 1) - 1)) if i["status"] == "GREEN" else -10 for i in resolvidas)
+    roi = (lucro / (10 * total)) * 100 if total else 0
+    pendentes = len([i for i in hist if i.get("status") == "PENDING"])
     texto = (
-        "📈 *TACTICS28 — ESTATÍSTICAS GLOBAIS* 📈\n"
+        "📈 *TACTICS28 — ESTATÍSTICAS* 📈\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"✅ Total Greens: `{greens}`\n"
-        f"❌ Total Reds: `{reds}`\n"
-        f"🎯 Taxa de Acerto (Win Rate): `{win_rate:.1f}%`\n"
-        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        f"✅ Greens: `{greens}`  ❌ Reds: `{reds}`  ⏳ Pendentes: `{pendentes}`\n"
+        f"🎯 Taxa de acerto: `{win_rate:.1f}%`\n"
+        f"💶 Com 10€ por aposta: `{lucro:+.2f}€` (ROI `{roi:+.1f}%`)\n"
     )
+    for tipo in ("Singular", "Múltipla"):
+        sub = [i for i in resolvidas if i.get("tipo") == tipo]
+        if sub:
+            g = len([i for i in sub if i["status"] == "GREEN"])
+            lucro_t = sum((10 * (i.get("odd", 1) - 1)) if i["status"] == "GREEN" else -10 for i in sub)
+            texto += f"• {tipo}: `{g}/{len(sub)}` greens, `{lucro_t:+.2f}€`\n"
+    com_prob = [i for i in resolvidas if i.get("prob")]
+    if len(com_prob) >= 10:
+        prob_media = sum(i["prob"] for i in com_prob) / len(com_prob) * 100
+        acerto = len([i for i in com_prob if i["status"] == "GREEN"]) / len(com_prob) * 100
+        texto += f"🎲 Calibração: modelo diz `{prob_media:.0f}%`, acerta `{acerto:.0f}%` ({len(com_prob)} apostas)\n"
+    texto += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     bot.reply_to(message, texto, parse_mode="Markdown")
 
 @bot.message_handler(commands=['bankroll'])
