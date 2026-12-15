@@ -448,19 +448,21 @@ def send_welcome(message):
     bot.reply_to(message, texto, parse_mode="HTML")
 
 
-def dentro_do_dia(inicio):
-    """Jogos do dia (hora da Bélgica), incluindo a madrugada NBA até às 08:00."""
+def dentro_do_dia(inicio, dias_offset=0):
+    """Jogos do dia (hora da Bélgica), incluindo a madrugada NBA até às 08:00.
+    dias_offset=1 -> jogos de amanhã."""
     agora = datetime.now(timezone.utc)
-    if inicio < agora - timedelta(hours=2):
+    if dias_offset == 0 and inicio < agora - timedelta(hours=2):
         return False
     local = inicio.astimezone(ZoneInfo("Europe/Brussels"))
-    hoje_local = agora.astimezone(ZoneInfo("Europe/Brussels")).date()
-    if local.date() == hoje_local:
+    dia_alvo = agora.astimezone(ZoneInfo("Europe/Brussels")).date() + timedelta(days=dias_offset)
+    if local.date() == dia_alvo:
         return True
-    return local.date() == hoje_local + timedelta(days=1) and local.hour < 8
+    return local.date() == dia_alvo + timedelta(days=1) and local.hour < 8
 
-def processar_dados_dia():
-    hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+def processar_dados_dia(dias_offset=0):
+    dia_alvo = datetime.now(ZoneInfo("Europe/Brussels")).date() + timedelta(days=dias_offset)
+    hoje_str = dia_alvo.strftime("%Y-%m-%d")
     singulares = []
     mercado_multipla = []
     
@@ -480,7 +482,7 @@ def processar_dados_dia():
                     inicio = datetime.fromisoformat(commence_time.replace("Z", "+00:00"))
                 except Exception:
                     continue
-                if not dentro_do_dia(inicio):
+                if not dentro_do_dia(inicio, dias_offset):
                     continue
                 
                 home = jogo.get('home_team')
@@ -599,7 +601,7 @@ def processar_dados_dia():
     # Registar novas apostas no histórico com IDs únicos
     historico_atual = carregar_historico()
     novas = []
-    for op in top_singulares:
+    for op in (top_singulares if dias_offset == 0 else []):
         novas.append({
             "id": f"{hoje_str}_{op['home']}_{op['away']}_sing".replace(" ", "_"),
             "data": hoje_str, "tipo": "Singular", "home": op["home"], "away": op["away"],
@@ -768,11 +770,14 @@ def cmd_singulares(message):
 
 @bot.message_handler(commands=['multipla'])
 def cmd_multipla(message):
-    _, top_multipla = processar_dados_dia()
+    texto_cmd = (message.text or "").lower()
+    amanha = "amanha" in texto_cmd or "amanhã" in texto_cmd
+    _, top_multipla = processar_dados_dia(dias_offset=1 if amanha else 0)
     if not top_multipla:
-        bot.reply_to(message, "⚠️ Sem jogos suficientes para múltipla hoje.")
+        bot.reply_to(message, "⚠️ Sem jogos suficientes para múltipla " + ("amanhã." if amanha else "hoje."))
         return
-    enviar_multipla(message.chat.id, top_multipla, reply_to=message)
+    titulo = "MÚLTIPLA DE AMANHÃ" if amanha else "MÚLTIPLA DO DIA"
+    enviar_multipla(message.chat.id, top_multipla, titulo=titulo, reply_to=message)
 
 
 @bot.message_handler(commands=['basket'])
