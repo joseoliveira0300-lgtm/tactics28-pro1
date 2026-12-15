@@ -4,6 +4,7 @@ import requests
 import math
 import json
 import html
+import time
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from scipy.stats import poisson
@@ -212,9 +213,20 @@ def _guardar_cache():
 _cache_equipas = _cache_disco.setdefault('equipas', {})
 _cache_stats = {tuple(k.split('|')): v for k, v in _cache_disco.setdefault('stats', {}).items()}
 
+_ultima_chamada = {}
+
+def _respeitar_limite(chave):
+    """Plano gratuito: máx. 10 pedidos/minuto por API. Espaça as chamadas."""
+    agora = time.time()
+    espera = 6.5 - (agora - _ultima_chamada.get(chave, 0))
+    if espera > 0:
+        time.sleep(espera)
+    _ultima_chamada[chave] = time.time()
+
 def _api_football(endpoint, params):
     if not API_FOOTBALL_KEY:
         return None
+    _respeitar_limite("football")
     try:
         res = requests.get(
             f"https://v3.football.api-sports.io/{endpoint}",
@@ -608,6 +620,7 @@ _cache_basket = {tuple(k.split('|')): v for k, v in _cache_disco.setdefault('bas
 def _api_basketball(endpoint, params):
     if not API_BASKETBALL_KEY:
         return None
+    _respeitar_limite("basketball")
     try:
         res = requests.get(f"https://v1.basketball.api-sports.io/{endpoint}",
                            headers={"x-apisports-key": API_BASKETBALL_KEY},
