@@ -471,6 +471,7 @@ def processar_dados_dia(dias_offset=0):
         try:
             res = requests.get(url, timeout=10)
             if res.status_code != 200:
+                logger.warning(f"⚠️ Odds API {sport_key}: HTTP {res.status_code}")
                 continue
             jogos = res.json()
             if not isinstance(jogos, list):
@@ -585,6 +586,19 @@ def processar_dados_dia(dias_offset=0):
     mercado_multipla.sort(key=lambda x: x["confianca"], reverse=True)
     
     top_multipla = mercado_multipla[:7]
+    if len(top_multipla) < 7:
+        # Completar com as melhores singulares para chegar aos 7 jogos
+        usados = {f"{i['home']}_{i['away']}" for i in top_multipla}
+        for cand in sorted(singulares, key=lambda x: x["prob"], reverse=True):
+            if len(top_multipla) >= 7:
+                break
+            chave = f"{cand['home']}_{cand['away']}"
+            if chave in usados:
+                continue
+            usados.add(chave)
+            top_multipla.append({"jogo": f"{cand['home']} vs {cand['away']}", "home": cand["home"],
+                                 "away": cand["away"], "mercado": cand["escolha"],
+                                 "odd_est": round(cand["odd"], 2), "confianca": cand["prob"]})
     jogos_multipla_ids = {f"{item['home']}_{item['away']}" for item in top_multipla}
     # Top 8 singulares, um por jogo, ordenadas por EV (melhor valor primeiro)
     top_singulares = []
