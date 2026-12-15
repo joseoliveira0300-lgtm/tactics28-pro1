@@ -605,11 +605,17 @@ def processar_dados_dia():
             "data": hoje_str, "tipo": "Singular", "home": op["home"], "away": op["away"],
             "escolha": op["escolha"], "odd": op["odd"], "prob": op.get("prob"), "status": "PENDING", "placar": None
         })
-    for leg in top_multipla:
+    if top_multipla:
+        odd_total = round(math.prod([leg["odd_est"] for leg in top_multipla]), 2)
+        prob_total = math.prod([leg["confianca"] for leg in top_multipla])
         novas.append({
-            "id": f"{hoje_str}_{leg['home']}_{leg['away']}_mult".replace(" ", "_"),
-            "data": hoje_str, "tipo": "Múltipla", "home": leg["home"], "away": leg["away"],
-            "escolha": leg["mercado"], "odd": leg["odd_est"], "prob": leg.get("confianca"), "status": "PENDING", "placar": None
+            "id": f"{hoje_str}_multipla",
+            "data": hoje_str, "tipo": "Múltipla",
+            "home": f"Múltipla {len(top_multipla)} jogos", "away": "",
+            "escolha": " + ".join(leg["mercado"] for leg in top_multipla),
+            "odd": odd_total, "prob": prob_total, "status": "PENDING", "placar": None,
+            "legs": [{"home": leg["home"], "away": leg["away"], "escolha": leg["mercado"]}
+                     for leg in top_multipla],
         })
     
     ids_existentes = {i.get("id") for i in historico_atual}
@@ -851,16 +857,23 @@ def resolver_historico():
                                   (j["scores"]["home"] or {}).get("total"),
                                   (j["scores"]["away"] or {}).get("total")))
         for item in itens:
-            for casa, fora, gc, gf in jogos:
-                if gc is None or gf is None:
-                    continue
-                if _mesma_equipa(item["home"], casa) and _mesma_equipa(item["away"], fora):
-                    ganhou = _avaliar_escolha(item, gc, gf)
-                    if ganhou is not None:
-                        item["status"] = "GREEN" if ganhou else "RED"
-                        item["placar"] = f"{gc}-{gf}"
-                        resolvidas += 1
-                    break
+            pernas = item.get("legs") or [item]
+            resultados = []
+            for perna in pernas:
+                resultado_perna = None
+                for casa, fora, gc, gf in jogos:
+                    if gc is None or gf is None:
+                        continue
+                    if _mesma_equipa(perna["home"], casa) and _mesma_equipa(perna["away"], fora):
+                        resultado_perna = _avaliar_escolha(perna, gc, gf)
+                        break
+                resultados.append(resultado_perna)
+            if any(r is False for r in resultados):
+                item["status"] = "RED"
+                resolvidas += 1
+            elif resultados and all(r is True for r in resultados):
+                item["status"] = "GREEN"
+                resolvidas += 1
     if resolvidas:
         guardar_historico(hist)
     return resolvidas
