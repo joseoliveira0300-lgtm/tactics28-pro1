@@ -887,34 +887,42 @@ def cmd_stats(message):
     if not resolvidas:
         bot.reply_to(message, "📈 Ainda não existem apostas resolvidas para calcular estatísticas.")
         return
-    
     greens = len([i for i in resolvidas if i["status"] == "GREEN"])
     reds = len(resolvidas) - greens
     total = len(resolvidas)
-    win_rate = (greens / total) * 100 if total > 0 else 0
+    win_rate = greens / total if total else 0
     lucro = sum((10 * (i.get("odd", 1) - 1)) if i["status"] == "GREEN" else -10 for i in resolvidas)
     roi = (lucro / (10 * total)) * 100 if total else 0
     pendentes = len([i for i in hist if i.get("status") == "PENDING"])
+    seta = "📈" if lucro >= 0 else "📉"
     texto = (
-        "📈 *TACTICS28 — ESTATÍSTICAS* 📈\n"
-        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"✅ Greens: `{greens}`  ❌ Reds: `{reds}`  ⏳ Pendentes: `{pendentes}`\n"
-        f"🎯 Taxa de acerto: `{win_rate:.1f}%`\n"
-        f"💶 Com 10€ por aposta: `{lucro:+.2f}€` (ROI `{roi:+.1f}%`)\n"
+        "┏━━━━━━━━━━━━━━━━━━━━┓\n"
+        "┃  📊 <b>TACTICS28 — STATS</b>\n"
+        "┗━━━━━━━━━━━━━━━━━━━━┛\n\n"
+        f"✅ <b>Greens:</b> {greens}    ❌ <b>Reds:</b> {reds}    ⏳ <b>Pendentes:</b> {pendentes}\n\n"
+        f"🎯 <b>Taxa de acerto:</b> {win_rate*100:.1f}%\n"
+        f"{barra_confianca(win_rate)}\n\n"
+        f"💶 <b>Com 10 € por aposta:</b>\n"
+        f"    {seta} Lucro: <b>{lucro:+.2f} €</b>   ROI: <b>{roi:+.1f}%</b>\n"
     )
-    for tipo in ("Singular", "Múltipla"):
+    for tipo, emoji in (("Singular", "💎"), ("Múltipla", "🎟️")):
         sub = [i for i in resolvidas if i.get("tipo") == tipo]
         if sub:
             g = len([i for i in sub if i["status"] == "GREEN"])
             lucro_t = sum((10 * (i.get("odd", 1) - 1)) if i["status"] == "GREEN" else -10 for i in sub)
-            texto += f"• {tipo}: `{g}/{len(sub)}` greens, `{lucro_t:+.2f}€`\n"
+            texto += f"\n{emoji} <b>{tipo}s:</b> {g}/{len(sub)} greens · <b>{lucro_t:+.2f} €</b>"
     com_prob = [i for i in resolvidas if i.get("prob")]
     if len(com_prob) >= 10:
         prob_media = sum(i["prob"] for i in com_prob) / len(com_prob) * 100
         acerto = len([i for i in com_prob if i["status"] == "GREEN"]) / len(com_prob) * 100
-        texto += f"🎲 Calibração: modelo diz `{prob_media:.0f}%`, acerta `{acerto:.0f}%` ({len(com_prob)} apostas)\n"
-    texto += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    bot.reply_to(message, texto, parse_mode="Markdown")
+        texto += (f"\n\n🎲 <b>Calibração do modelo</b> ({len(com_prob)} apostas)\n"
+                  f"    Diz {prob_media:.0f}% · Acerta {acerto:.0f}%")
+    ultimas = resolvidas[-8:]
+    if ultimas:
+        texto += "\n\n🔥 <b>Forma recente:</b> " + "".join(
+            "🟢" if i["status"] == "GREEN" else "🔴" for i in ultimas)
+    texto += "\n━━━━━━━━━━━━━━━━━━━━━━"
+    bot.reply_to(message, texto, parse_mode="HTML")
 
 @bot.message_handler(commands=['bankroll'])
 def cmd_bankroll(message):
