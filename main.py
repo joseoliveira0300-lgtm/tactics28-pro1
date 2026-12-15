@@ -460,6 +460,24 @@ def dentro_do_dia(inicio, dias_offset=0):
         return True
     return local.date() == dia_alvo + timedelta(days=1) and local.hour < 8
 
+_cache_odds = {}
+def obter_odds(url, ttl=3600):
+    import time as _t
+    agora = _t.time()
+    entrada = _cache_odds.get(url)
+    if entrada and agora - entrada[0] < ttl:
+        return entrada[1]
+    res = requests.get(url, timeout=10)
+    restantes = res.headers.get("x-requests-remaining")
+    if restantes is not None:
+        logger.info(f"💳 Créditos Odds API restantes: {restantes}")
+    if res.status_code != 200:
+        logger.warning(f"⚠️ Odds API HTTP {res.status_code}: {url.split('/sports/')[-1].split('/')[0]}")
+        return None
+    dados = res.json()
+    _cache_odds[url] = (agora, dados)
+    return dados
+
 def processar_dados_dia(dias_offset=0):
     dia_alvo = datetime.now(ZoneInfo("Europe/Brussels")).date() + timedelta(days=dias_offset)
     hoje_str = dia_alvo.strftime("%Y-%m-%d")
@@ -469,11 +487,9 @@ def processar_dados_dia(dias_offset=0):
     for nome_liga, sport_key in LIGAS.items():
         url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal"
         try:
-            res = requests.get(url, timeout=10)
-            if res.status_code != 200:
-                logger.warning(f"⚠️ Odds API {sport_key}: HTTP {res.status_code}")
+            jogos = obter_odds(url)
+            if jogos is None:
                 continue
-            jogos = res.json()
             if not isinstance(jogos, list):
                 continue
                 
@@ -702,16 +718,10 @@ def processar_basket():
     jogos = []
     for sport_key, nome_liga in LIGAS_BASKET.items():
         try:
-            res = requests.get(
-                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds",
-                params={"apiKey": ODDS_API_KEY, "regions": "eu,us", "markets": "h2h",
-                        "oddsFormat": "decimal"},
-                timeout=15,
-            )
-            if res.status_code != 200:
-                logger.warning(f"⚠️ Odds API basket {sport_key}: HTTP {res.status_code}")
+            eventos = obter_odds(
+                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu,us&markets=h2h&oddsFormat=decimal")
+            if eventos is None:
                 continue
-            eventos = res.json()
         except Exception as e:
             logger.warning(f"⚠️ Odds API basket {sport_key}: {e}")
             continue
