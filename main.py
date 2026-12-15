@@ -760,7 +760,7 @@ def cmd_jogos(message):
 
 @bot.message_handler(commands=['singulares'])
 def cmd_singulares(message):
-    bot.reply_to(message, \"💎 <b>A analisar as singulares...</b> ⏳\", parse_mode=\"HTML\")
+    bot.reply_to(message, "💎 <b>A analisar as singulares...</b> ⏳", parse_mode="HTML")
     top_singulares, _ = processar_dados_dia()
     if not top_singulares:
         bot.reply_to(message, "⚠️ Sem singulares disponíveis de momento.")
