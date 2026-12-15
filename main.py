@@ -562,13 +562,24 @@ def processar_dados_dia(dias_offset=0):
     singulares = []
     mercado_multipla = []
     
-    jogos_todos = obter_jogos_dia(hoje_str)
-    # madrugada do dia seguinte (NBA-style): incluir fixtures até às 08:00
-    try:
-        dia_seg = (dia_alvo + timedelta(days=1)).strftime("%Y-%m-%d")
-        jogos_todos = jogos_todos + obter_jogos_dia(dia_seg)
-    except Exception:
-        pass
+    jogos_todos = []
+    for nome_liga_oa, sport_key_oa in LIGAS.items():
+        eventos_oa = obter_odds(f"https://api.the-odds-api.com/v4/sports/{sport_key_oa}/odds/?apiKey={ODDS_API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal")
+        if not eventos_oa:
+            continue
+        for ev in eventos_oa:
+            jogos_todos.append({"home": ev.get("home_team"), "away": ev.get("away_team"),
+                                "commence_time": ev.get("commence_time", ""),
+                                "sport_key": sport_key_oa, "nome_liga": nome_liga_oa,
+                                "bookmakers": ev.get("bookmakers", [])})
+    if not jogos_todos:
+        logger.warning("⚠️ The Odds API sem jogos — a tentar API-Football")
+        jogos_todos = obter_jogos_dia(hoje_str)
+        try:
+            dia_seg = (dia_alvo + timedelta(days=1)).strftime("%Y-%m-%d")
+            jogos_todos = jogos_todos + obter_jogos_dia(dia_seg)
+        except Exception:
+            pass
     for jogo in jogos_todos:
         nome_liga = jogo.get("nome_liga", "")
         sport_key = jogo.get("sport_key", "")
@@ -843,7 +854,7 @@ def processar_basket():
     jogos = []
     for sport_key, nome_liga in LIGAS_BASKET.items():
         try:
-            eventos = obter_eventos_basket(sport_key)
+            eventos = obter_odds(f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?apiKey={ODDS_API_KEY}&regions=eu,us&markets=h2h&oddsFormat=decimal") or obter_eventos_basket(sport_key)
         except Exception as e:
             logger.warning(f"⚠️ Odds API basket {sport_key}: {e}")
             continue
