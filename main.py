@@ -66,6 +66,13 @@ LIGAS_API_FOOTBALL = {
     "soccer_saudi_arabia_pro_league": 307,
     "soccer_italy_coppa_italia": 137,
     "soccer_spain_copa_del_rey": 143,
+    "soccer_england_efl_cup": 48,
+    "soccer_fa_cup": 45,
+    "soccer_netherlands_eredivisie": 88,
+    "soccer_belgium_first_div": 144,
+    "soccer_turkey_super_league": 203,
+    "soccer_spl": 179,
+    "soccer_uefa_europa_conference_league": 848,
 }
 
 LIGAS_BASKET = {
@@ -89,7 +96,14 @@ LIGAS = {
     "Europa League 🇪🇺": "soccer_uefa_europa_league",
     "Saudi Pro League 🇸🇦": "soccer_saudi_arabia_pro_league",
     "Coppa Italia 🇮🇹": "soccer_italy_coppa_italia",
-    "Copa del Rey 🇪🇸": "soccer_spain_copa_del_rey"
+    "Copa del Rey 🇪🇸": "soccer_spain_copa_del_rey",
+    "EFL Cup 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_england_efl_cup",
+    "FA Cup 🏴󠁧󠁢󠁥󠁮󠁧󠁿": "soccer_fa_cup",
+    "Eredivisie 🇳🇱": "soccer_netherlands_eredivisie",
+    "Bélgica Pro League 🇧🇪": "soccer_belgium_first_div",
+    "Turquia Süper Lig 🇹🇷": "soccer_turkey_super_league",
+    "Escócia Premiership 🏴󠁧󠁢󠁳󠁣󠁴󠁿": "soccer_spl",
+    "Conference League 🇪🇺": "soccer_uefa_europa_conference_league"
 }
 
 class ContextualEngine:
