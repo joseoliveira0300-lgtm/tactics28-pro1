@@ -40,7 +40,7 @@ jobs:
           python main.py
 
       - name: Guardar Histórico de Apostas
-      if: always()
+             if: always()
         run: |
           git config --global user.name "Tactics28 Bot"
           git config --global user.email "bot@tactics28.local"
