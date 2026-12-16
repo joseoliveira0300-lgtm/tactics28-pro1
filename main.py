@@ -40,13 +40,37 @@ def carregar_historico():
             return []
     return []
 
+def _guardar_historico_github(conteudo):
+    """Grava o histórico no repo via API (sobrevive a cancelamentos do job)."""
+    token = os.getenv("GITHUB_TOKEN")
+    repo = os.getenv("GITHUB_REPOSITORY")
+    if not token or not repo:
+        return
+    try:
+        import base64 as _b64
+        url = f"https://api.github.com/repos/{repo}/contents/historico_apostas.json"
+        headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+        atual = requests.get(url, headers=headers, timeout=10)
+        sha = atual.json().get("sha") if atual.status_code == 200 else None
+        corpo = {"message": "Atualizar histórico de apostas [skip ci]",
+                 "content": _b64.b64encode(conteudo.encode("utf-8")).decode()}
+        if sha:
+            corpo["sha"] = sha
+        res = requests.put(url, headers=headers, json=corpo, timeout=10)
+        if res.status_code not in (200, 201):
+            logger.warning(f"⚠️ Guardar histórico no GitHub: HTTP {res.status_code}")
+    except Exception as e:
+        logger.warning(f"⚠️ Guardar histórico no GitHub: {e}")
+
 def guardar_historico(historico):
     try:
         unicos = {}
         for item in historico:
             unicos[item["id"]] = item
+        conteudo = json.dumps(list(unicos.values()), indent=4, ensure_ascii=False)
         with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
-            json.dump(list(unicos.values()), f, indent=4, ensure_ascii=False)
+            f.write(conteudo)
+        _guardar_historico_github(conteudo)
     except Exception as e:
         logger.error(f"❌ Erro ao guardar histórico: {e}")
 
