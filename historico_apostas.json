@@ -304,5 +304,150 @@
                 "escolha": "Vitória de SC Telstar (1)"
             }
         ]
+    },
+    {
+        "id": "2026-12-17_FK_Borac_Banja_Luka_Riga_FC_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "FK Borac Banja Luka",
+        "away": "Riga FC",
+        "escolha": "Vitória de Riga FC",
+        "odd": 4.1,
+        "prob": 0.2668533219674563,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Pafos_FC_Hearts_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Pafos FC",
+        "away": "Hearts",
+        "escolha": "Vitória de Hearts",
+        "odd": 2.95,
+        "prob": 0.3532531460165648,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Red_Star_Belgrade_Trabzonspor_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Red Star Belgrade",
+        "away": "Trabzonspor",
+        "escolha": "Vitória de Trabzonspor",
+        "odd": 3.3,
+        "prob": 0.3157602766101863,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Andorra_CF_Tenerife_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Andorra CF",
+        "away": "Tenerife",
+        "escolha": "Vitória de Tenerife",
+        "odd": 4.0,
+        "prob": 0.25991143675190326,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_FC_Lugano_Sint_Truiden_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "FC Lugano",
+        "away": "Sint Truiden",
+        "escolha": "Vitória de Sint Truiden",
+        "odd": 3.3,
+        "prob": 0.3140605530930432,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Universitatea_Craiova_FC_Copenhagen_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Universitatea Craiova",
+        "away": "FC Copenhagen",
+        "escolha": "Vitória de Universitatea Craiova",
+        "odd": 2.54,
+        "prob": 0.3959000191271948,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Cádiz_CF_Sporting_Gijón_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Cádiz CF",
+        "away": "Sporting Gijón",
+        "escolha": "Vitória de Sporting Gijón",
+        "odd": 2.72,
+        "prob": 0.3692749424594194,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Gent_SK_Brann_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Gent",
+        "away": "SK Brann",
+        "escolha": "Vitória de Gent",
+        "odd": 1.83,
+        "prob": 0.5423203031885004,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_multipla",
+        "data": "2026-12-17",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de AS Monaco (1) + Vitória de Real Madrid (2) + Vitória de Al-Hilal (1) + Vitória de FC Nordsjaelland (1) + Vitória de FC Twente Enschede (1) + Vitória de Atalanta BC (1) + Vitória de SC Freiburg (2)",
+        "odd": 2.4,
+        "prob": 0.29293144050047965,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "AS Monaco",
+                "away": "Lincoln Red Imps FC",
+                "escolha": "Vitória de AS Monaco (1)"
+            },
+            {
+                "home": "Real Ávila",
+                "away": "Real Madrid",
+                "escolha": "Vitória de Real Madrid (2)"
+            },
+            {
+                "home": "Al-Hilal",
+                "away": "Abha Club",
+                "escolha": "Vitória de Al-Hilal (1)"
+            },
+            {
+                "home": "FC Nordsjaelland",
+                "away": "KuPS Kuopio",
+                "escolha": "Vitória de FC Nordsjaelland (1)"
+            },
+            {
+                "home": "FC Twente Enschede",
+                "away": "FC Kairat",
+                "escolha": "Vitória de FC Twente Enschede (1)"
+            },
+            {
+                "home": "Atalanta BC",
+                "away": "Mjällby AIF",
+                "escolha": "Vitória de Atalanta BC (1)"
+            },
+            {
+                "home": "FK Kauno Žalgiris",
+                "away": "SC Freiburg",
+                "escolha": "Vitória de SC Freiburg (2)"
+            }
+        ]
     }
 ]
