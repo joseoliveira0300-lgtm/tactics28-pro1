@@ -255,5 +255,54 @@
         "ev": null,
         "status": "PENDING",
         "placar": null
+    },
+    {
+        "id": "2026-12-18_multipla",
+        "data": "2026-12-18",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Inter Milan (2) + 1X (Al-Taawoun ou Empate) + Vitória de Bayern Munich (1) + 1X (Amed SK ou Empate) + X2 (Lazio ou Empate) + Vitória de Fenerbahce (2) + Vitória de SC Telstar (1)",
+        "odd": 12.12,
+        "prob": 0.06079543157041551,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Lecce",
+                "away": "Inter Milan",
+                "escolha": "Vitória de Inter Milan (2)"
+            },
+            {
+                "home": "Al-Taawoun",
+                "away": "Al-Faisaly KSA FC",
+                "escolha": "1X (Al-Taawoun ou Empate)"
+            },
+            {
+                "home": "Bayern Munich",
+                "away": "Werder Bremen",
+                "escolha": "Vitória de Bayern Munich (1)"
+            },
+            {
+                "home": "Amed SK",
+                "away": "Goztepe",
+                "escolha": "1X (Amed SK ou Empate)"
+            },
+            {
+                "home": "Frosinone",
+                "away": "Lazio",
+                "escolha": "X2 (Lazio ou Empate)"
+            },
+            {
+                "home": "Kasimpasa SK",
+                "away": "Fenerbahce",
+                "escolha": "Vitória de Fenerbahce (2)"
+            },
+            {
+                "home": "SC Telstar",
+                "away": "Willem II",
+                "escolha": "Vitória de SC Telstar (1)"
+            }
+        ]
     }
 ]
