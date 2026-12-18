@@ -545,5 +545,54 @@
         "prob": 0.6441677883362933,
         "status": "PENDING",
         "placar": null
+    },
+    {
+        "id": "2026-12-19_multipla",
+        "data": "2026-12-19",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Barcelona (1) + Vitória de Galatasaray (1) + Vitória de Manchester City (1) + 1X (Valencia ou Empate) + Vitória de Torku Konyaspor (1) + Vitória de Bournemouth (1) + X2 (Villarreal ou Empate)",
+        "odd": 6.46,
+        "prob": 0.12443683609135386,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Barcelona",
+                "away": "Real Sociedad",
+                "escolha": "Vitória de Barcelona (1)"
+            },
+            {
+                "home": "Galatasaray",
+                "away": "Alanyaspor",
+                "escolha": "Vitória de Galatasaray (1)"
+            },
+            {
+                "home": "Manchester City",
+                "away": "Hull City",
+                "escolha": "Vitória de Manchester City (1)"
+            },
+            {
+                "home": "Valencia",
+                "away": "Espanyol",
+                "escolha": "1X (Valencia ou Empate)"
+            },
+            {
+                "home": "Torku Konyaspor",
+                "away": "Eyüpspor",
+                "escolha": "Vitória de Torku Konyaspor (1)"
+            },
+            {
+                "home": "Bournemouth",
+                "away": "Coventry City",
+                "escolha": "Vitória de Bournemouth (1)"
+            },
+            {
+                "home": "CA Osasuna",
+                "away": "Villarreal",
+                "escolha": "X2 (Villarreal ou Empate)"
+            }
+        ]
     }
 ]
