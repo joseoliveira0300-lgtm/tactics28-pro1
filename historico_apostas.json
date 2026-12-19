@@ -643,5 +643,101 @@
                 "escolha": "1X (Nottingham Forest ou Empate)"
             }
         ]
+    },
+    {
+        "id": "2026-12-19_AS_Roma_Juventus_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "AS Roma",
+        "away": "Juventus",
+        "escolha": "Vitória de Juventus",
+        "odd": 3.9,
+        "prob": 0.29264320163071733,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Liverpool_Tottenham_Hotspur_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Liverpool",
+        "away": "Tottenham Hotspur",
+        "escolha": "Vitória de Tottenham Hotspur",
+        "odd": 4.1,
+        "prob": 0.2668412126613745,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_RB_Leipzig_Borussia_Dortmund_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "RB Leipzig",
+        "away": "Borussia Dortmund",
+        "escolha": "Vitória de Borussia Dortmund",
+        "odd": 4.0,
+        "prob": 0.2713392376183791,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Brentford_Newcastle_United_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Brentford",
+        "away": "Newcastle United",
+        "escolha": "Vitória de Newcastle United",
+        "odd": 3.75,
+        "prob": 0.2860901870965526,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Alverca_Gil_Vicente_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Alverca",
+        "away": "Gil Vicente",
+        "escolha": "Vitória de Gil Vicente",
+        "odd": 3.35,
+        "prob": 0.31892224717530204,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_CA_Osasuna_Villarreal_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "CA Osasuna",
+        "away": "Villarreal",
+        "escolha": "Vitória de CA Osasuna",
+        "odd": 3.5,
+        "prob": 0.3047861872314769,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Valencia_Espanyol_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Valencia",
+        "away": "Espanyol",
+        "escolha": "Vitória de Espanyol",
+        "odd": 3.7,
+        "prob": 0.2880433859292132,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Arouca_Casa_Pia_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Arouca",
+        "away": "Casa Pia",
+        "escolha": "Vitória de Casa Pia",
+        "odd": 3.8,
+        "prob": 0.2796260940477363,
+        "status": "PENDING",
+        "placar": null
     }
 ]
