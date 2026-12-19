@@ -471,11 +471,8 @@ def send_welcome(message):
         "┗━━━━━━━━━━━━━━━━━━━━┛\n\n"
         "🟢 <b>Estado:</b> online 24/7\n\n"
         "📌 <b>Comandos disponíveis:</b>\n\n"
-        "⚽ /jogos — Análise completa de hoje\n"
-        "💎 /singulares — Top 8 apostas singulares\n"
+        "⚽ /jogos — Múltipla de hoje\n"
         "🎟️ /multipla — Combinada do dia\n"
-        "🏀 /basket — Jogos de basket de hoje\n"
-        "🚀 /super — Super múltipla mista 3 futebol + 3 basket\n"
         "📂 /historico — Apostas guardadas\n"
         "📈 /stats — Taxa de acerto (win rate)\n"
         "💰 /bankroll — Gestão de banca\n"
@@ -745,13 +742,7 @@ def processar_dados_dia(dias_offset=0):
 
     # Registar novas apostas no histórico com IDs únicos
     historico_atual = carregar_historico()
-    novas = []
-    for op in (top_singulares if dias_offset == 0 else []):
-        novas.append({
-            "id": f"{hoje_str}_{op['home']}_{op['away']}_sing".replace(" ", "_"),
-            "data": hoje_str, "tipo": "Singular", "home": op["home"], "away": op["away"],
-            "escolha": op["escolha"], "odd": op["odd"], "prob": op.get("prob"), "status": "PENDING", "placar": None
-        })
+    novas = []  # Só múltiplas contam: singulares já não são registadas.
     if top_multipla:
         odd_total = round(math.prod([leg["odd_est"] for leg in top_multipla]), 2)
         prob_total = math.prod([leg["confianca"] for leg in top_multipla])
@@ -929,26 +920,11 @@ def processar_basket():
 @bot.message_handler(commands=['jogos'])
 def cmd_jogos(message):
     bot.reply_to(message, "🔍 <b>A analisar mercados e a calcular xG...</b> ⏳", parse_mode="HTML")
-    top_singulares, top_multipla = processar_dados_dia()
-
-    if top_singulares:
-        bot.send_message(message.chat.id, "💎 <b>TACTICS28 — TOP SINGULARES</b> 💎", parse_mode="HTML")
-        for i, op in enumerate(top_singulares, 1):
-            enviar_singular(message.chat.id, i, op)
-
-    if len(top_multipla) >= 1:
-        enviar_multipla(message.chat.id, top_multipla, "MÚLTIPLA DE 5 JOGOS")
-
-@bot.message_handler(commands=['singulares'])
-def cmd_singulares(message):
-    bot.reply_to(message, "💎 <b>A analisar as singulares...</b> ⏳", parse_mode="HTML")
-    top_singulares, _ = processar_dados_dia()
-    if not top_singulares:
-        bot.reply_to(message, "⚠️ Sem singulares disponíveis de momento.")
+    _, top_multipla = processar_dados_dia()
+    if not top_multipla:
+        bot.reply_to(message, "⚠️ Sem jogos suficientes para a múltipla de hoje.")
         return
-    bot.send_message(message.chat.id, "💎 <b>TACTICS28 — APENAS SINGULARES</b> 💎", parse_mode="HTML")
-    for i, op in enumerate(top_singulares, 1):
-        enviar_singular(message.chat.id, i, op)
+    enviar_multipla(message.chat.id, top_multipla, "MÚLTIPLA DO DIA")
 
 @bot.message_handler(commands=['multipla'])
 def cmd_multipla(message):
@@ -963,28 +939,12 @@ def cmd_multipla(message):
     enviar_multipla(message.chat.id, top_multipla, titulo=titulo, reply_to=message)
 
 
-@bot.message_handler(commands=['basket'])
-def cmd_basket(message):
-    bot.reply_to(message, "🏀 <b>A analisar jogos de basket...</b> ⏳", parse_mode="HTML")
-    jogos = processar_basket()
-    if not jogos:
-        bot.reply_to(message, "⚠️ Sem jogos de basket disponíveis hoje.")
-        return
-    enviar_multipla(message.chat.id, jogos[:3], "BASKET — TOP 3 DO DIA")
-
-@bot.message_handler(commands=['super'])
-def cmd_super(message):
-    bot.reply_to(message, "🚀 <b>A montar a super múltipla mista 3+3...</b> ⏳", parse_mode="HTML")
-    _, top_multipla = processar_dados_dia()
-    futebol = [dict(leg, emoji="⚽", desporto="Soccer") for leg in top_multipla[:3]]
-    basket = processar_basket()[:3]
-    if len(futebol) < 3 or len(basket) < 3:
-        bot.reply_to(message, "⚠️ Hoje não há jogos suficientes de futebol e basket para a super múltipla 3+3.")
-        return
-    enviar_multipla(message.chat.id, futebol + basket, "SUPER MÚLTIPLA MISTA 3+3")
-
-
 # --- Fase 2: resolução automática e medição ---
+def _so_multiplas(hist):
+    """Cada múltipla completa conta como 1 GREEN ou 1 RED.
+    Singulares e registos antigos por perna (sem 'legs') ficam fora das stats."""
+    return [i for i in hist if i.get("tipo") == "Múltipla" and i.get("legs")]
+
 import unicodedata as _ud
 
 def _norm_nome(nome):
@@ -1069,9 +1029,9 @@ def resolver_historico():
 @bot.message_handler(commands=['historico'])
 def cmd_historico(message):
     resolver_historico()
-    hist = carregar_historico()
+    hist = _so_multiplas(carregar_historico())
     if not hist:
-        bot.reply_to(message, "📂 O histórico de apostas está vazio.")
+        bot.reply_to(message, "📂 Ainda não há múltiplas registadas.")
         return
     
     texto = "📊 *TACTICS28 — HISTÓRICO RECENTE* 📊\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -1083,10 +1043,10 @@ def cmd_historico(message):
 @bot.message_handler(commands=['stats'])
 def cmd_stats(message):
     resolver_historico()
-    hist = carregar_historico()
+    hist = _so_multiplas(carregar_historico())
     resolvidas = [i for i in hist if i["status"] in ["GREEN", "RED"]]
     if not resolvidas:
-        bot.reply_to(message, "📈 Ainda não existem apostas resolvidas para calcular estatísticas.")
+        bot.reply_to(message, "📈 Ainda não há múltiplas resolvidas. As pendentes fecham em GREEN/RED quando os jogos terminarem.")
         return
     greens = len([i for i in resolvidas if i["status"] == "GREEN"])
     reds = len(resolvidas) - greens
@@ -1106,12 +1066,6 @@ def cmd_stats(message):
         f"💶 <b>Com 10 € por aposta:</b>\n"
         f"    {seta} Lucro: <b>{lucro:+.2f} €</b>   ROI: <b>{roi:+.1f}%</b>\n"
     )
-    for tipo, emoji in (("Singular", "💎"), ("Múltipla", "🎟️")):
-        sub = [i for i in resolvidas if i.get("tipo") == tipo]
-        if sub:
-            g = len([i for i in sub if i["status"] == "GREEN"])
-            lucro_t = sum((10 * (i.get("odd", 1) - 1)) if i["status"] == "GREEN" else -10 for i in sub)
-            texto += f"\n{emoji} <b>{tipo}s:</b> {g}/{len(sub)} greens · <b>{lucro_t:+.2f} €</b>"
     com_prob = [i for i in resolvidas if i.get("prob")]
     if len(com_prob) >= 10:
         prob_media = sum(i["prob"] for i in com_prob) / len(com_prob) * 100
@@ -1131,7 +1085,6 @@ def cmd_bankroll(message):
         "💰 *TACTICS28 — GESTÃO DE BANCA (BANKROLL)* 💰\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         "Recomendações profissionais de stake:\n\n"
-        "• *Apostas Singulares:* 1% a 2% da banca total por aposta.\n"
         "• *Múltiplas (Combinadas):* 0.5% a 1% da banca (devido à volatilidade superior).\n\n"
         "💡 *Regra de Ouro:* Nunca tentes recuperar perdas aumentos abruptos de stake (*tilt*)."
     )
