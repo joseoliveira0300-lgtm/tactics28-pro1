@@ -594,5 +594,54 @@
                 "escolha": "X2 (Villarreal ou Empate)"
             }
         ]
+    },
+    {
+        "id": "2026-12-20_multipla",
+        "data": "2026-12-20",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de PSV Eindhoven (1) + Vitória de Real Madrid (2) + 1X (Torino ou Empate) + 1X (CF Estrela ou Empate) + X2 (Atlético Madrid ou Empate) + Vitória de Brighton and Hove Albion (1) + 1X (Nottingham Forest ou Empate)",
+        "odd": 6.64,
+        "prob": 0.1379834648093762,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "PSV Eindhoven",
+                "away": "FC Zwolle",
+                "escolha": "Vitória de PSV Eindhoven (1)"
+            },
+            {
+                "home": "Deportivo La Coruña",
+                "away": "Real Madrid",
+                "escolha": "Vitória de Real Madrid (2)"
+            },
+            {
+                "home": "Torino",
+                "away": "Cagliari",
+                "escolha": "1X (Torino ou Empate)"
+            },
+            {
+                "home": "CF Estrela",
+                "away": "CS Maritimo",
+                "escolha": "1X (CF Estrela ou Empate)"
+            },
+            {
+                "home": "Celta Vigo",
+                "away": "Atlético Madrid",
+                "escolha": "X2 (Atlético Madrid ou Empate)"
+            },
+            {
+                "home": "Brighton and Hove Albion",
+                "away": "Ipswich Town",
+                "escolha": "Vitória de Brighton and Hove Albion (1)"
+            },
+            {
+                "home": "Nottingham Forest",
+                "away": "Everton",
+                "escolha": "1X (Nottingham Forest ou Empate)"
+            }
+        ]
     }
 ]
