@@ -555,7 +555,7 @@
         "escolha": "Vitória de Barcelona (1) + Vitória de Galatasaray (1) + Vitória de Manchester City (1) + 1X (Valencia ou Empate) + Vitória de Torku Konyaspor (1) + Vitória de Bournemouth (1) + X2 (Villarreal ou Empate)",
         "odd": 6.46,
         "prob": 0.12443683609135386,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null,
         "legs": [
             {
@@ -665,7 +665,7 @@
         "escolha": "Vitória de Tottenham Hotspur",
         "odd": 4.1,
         "prob": 0.2668412126613745,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -677,7 +677,7 @@
         "escolha": "Vitória de Borussia Dortmund",
         "odd": 4.0,
         "prob": 0.2713392376183791,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -701,7 +701,7 @@
         "escolha": "Vitória de Gil Vicente",
         "odd": 3.35,
         "prob": 0.31892224717530204,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -713,7 +713,7 @@
         "escolha": "Vitória de CA Osasuna",
         "odd": 3.5,
         "prob": 0.3047861872314769,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -725,7 +725,7 @@
         "escolha": "Vitória de Espanyol",
         "odd": 3.7,
         "prob": 0.2880433859292132,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
