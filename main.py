@@ -275,7 +275,10 @@ def _api_football(endpoint, params):
         if res.status_code != 200:
             logger.warning(f"⚠️ API-Football {endpoint}: HTTP {res.status_code}")
             return None
-        return res.json().get("response")
+        dados = res.json()
+        if dados.get("errors"):
+            logger.warning(f"⚠️ API-Football {endpoint}: {dados.get('errors')}")
+        return dados.get("response")
     except Exception as e:
         logger.warning(f"⚠️ API-Football {endpoint}: {e}")
         return None
@@ -996,6 +999,23 @@ def resolver_historico():
                 if estado in ("FT", "AET", "PEN"):
                     jogos.append((j["teams"]["home"]["name"], j["teams"]["away"]["name"],
                                   j["goals"]["home"], j["goals"]["away"]))
+        logger.info(f"🔎 Resolver {data}: {len(jogos)} jogos terminados via API-Football")
+        # Plano B: resultados da The Odds API (nomes iguais aos das odds, últimos 3 dias)
+        if ODDS_API_KEY:
+            for sport_key in LIGAS.values():
+                try:
+                    scores = obter_odds(f"https://api.the-odds-api.com/v4/sports/{sport_key}/scores/?apiKey={ODDS_API_KEY}&daysFrom=3") or []
+                except Exception as e:
+                    logger.warning(f"⚠️ Odds API scores {sport_key}: {e}")
+                    scores = []
+                for j in scores:
+                    if not j.get("completed") or not j.get("scores"):
+                        continue
+                    placar = {x.get("name"): x.get("score") for x in j["scores"]}
+                    gc, gf = placar.get(j.get("home_team")), placar.get(j.get("away_team"))
+                    if gc is not None and gf is not None:
+                        jogos.append((j.get("home_team"), j.get("away_team"), int(gc), int(gf)))
+            logger.info(f"🔎 Resolver {data}: {len(jogos)} jogos terminados com plano B Odds API")
         resp_b = _api_basketball("games", {"date": data})
         if resp_b:
             for j in resp_b:
