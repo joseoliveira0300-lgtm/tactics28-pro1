@@ -265,7 +265,7 @@
         "escolha": "Vitória de Inter Milan (2) + 1X (Al-Taawoun ou Empate) + Vitória de Bayern Munich (1) + 1X (Amed SK ou Empate) + X2 (Lazio ou Empate) + Vitória de Fenerbahce (2) + Vitória de SC Telstar (1)",
         "odd": 12.12,
         "prob": 0.06079543157041551,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null,
         "legs": [
             {
@@ -314,7 +314,7 @@
         "escolha": "Vitória de Riga FC",
         "odd": 4.1,
         "prob": 0.2668533219674563,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -326,7 +326,7 @@
         "escolha": "Vitória de Hearts",
         "odd": 2.95,
         "prob": 0.3532531460165648,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -338,7 +338,7 @@
         "escolha": "Vitória de Trabzonspor",
         "odd": 3.3,
         "prob": 0.3157602766101863,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -350,7 +350,7 @@
         "escolha": "Vitória de Tenerife",
         "odd": 4.0,
         "prob": 0.25991143675190326,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -362,7 +362,7 @@
         "escolha": "Vitória de Sint Truiden",
         "odd": 3.3,
         "prob": 0.3140605530930432,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -374,7 +374,7 @@
         "escolha": "Vitória de Universitatea Craiova",
         "odd": 2.54,
         "prob": 0.3959000191271948,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -386,7 +386,7 @@
         "escolha": "Vitória de Sporting Gijón",
         "odd": 2.72,
         "prob": 0.3692749424594194,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -398,7 +398,7 @@
         "escolha": "Vitória de Gent",
         "odd": 1.83,
         "prob": 0.5423203031885004,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -410,7 +410,7 @@
         "escolha": "Vitória de AS Monaco (1) + Vitória de Real Madrid (2) + Vitória de Al-Hilal (1) + Vitória de FC Nordsjaelland (1) + Vitória de FC Twente Enschede (1) + Vitória de Atalanta BC (1) + Vitória de SC Freiburg (2)",
         "odd": 2.4,
         "prob": 0.29293144050047965,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null,
         "legs": [
             {
@@ -459,7 +459,7 @@
         "escolha": "Vitória de Frosinone",
         "odd": 3.35,
         "prob": 0.3225679618665967,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -471,7 +471,7 @@
         "escolha": "Vitória de Al-Faisaly KSA FC",
         "odd": 3.75,
         "prob": 0.28013753115581175,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -483,7 +483,7 @@
         "escolha": "Vitória de Royal Antwerp",
         "odd": 2.68,
         "prob": 0.3831304210094865,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -495,7 +495,7 @@
         "escolha": "Vitória de Amed SK",
         "odd": 2.36,
         "prob": 0.43075459410785166,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -507,7 +507,7 @@
         "escolha": "Vitória de Bayern Munich",
         "odd": 1.41,
         "prob": 0.7027904183265162,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -519,7 +519,7 @@
         "escolha": "Vitória de SC Telstar",
         "odd": 1.82,
         "prob": 0.5396320358378863,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -531,7 +531,7 @@
         "escolha": "Vitória de Inter Milan",
         "odd": 1.32,
         "prob": 0.737241233061061,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -543,7 +543,7 @@
         "escolha": "Vitória de Fenerbahce",
         "odd": 1.5,
         "prob": 0.6441677883362933,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
@@ -689,7 +689,7 @@
         "escolha": "Vitória de Newcastle United",
         "odd": 3.75,
         "prob": 0.2860901870965526,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
