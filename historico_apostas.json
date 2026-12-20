@@ -653,7 +653,7 @@
         "escolha": "Vitória de Juventus",
         "odd": 3.9,
         "prob": 0.29264320163071733,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null
     },
     {
@@ -737,7 +737,7 @@
         "escolha": "Vitória de Casa Pia",
         "odd": 3.8,
         "prob": 0.2796260940477363,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null
     },
     {
