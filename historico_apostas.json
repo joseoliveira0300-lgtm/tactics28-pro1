@@ -604,7 +604,7 @@
         "escolha": "Vitória de PSV Eindhoven (1) + Vitória de Real Madrid (2) + 1X (Torino ou Empate) + 1X (CF Estrela ou Empate) + X2 (Atlético Madrid ou Empate) + Vitória de Brighton and Hove Albion (1) + 1X (Nottingham Forest ou Empate)",
         "odd": 6.64,
         "prob": 0.1379834648093762,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null,
         "legs": [
             {
