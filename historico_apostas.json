@@ -739,5 +739,54 @@
         "prob": 0.2796260940477363,
         "status": "PENDING",
         "placar": null
+    },
+    {
+        "id": "2026-12-21_multipla",
+        "data": "2026-12-21",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Al-Hilal (2) + Vitória de Benfica (2) + 1X (Chelsea ou Empate) + 1X (Al-Ittihad ou Empate) + Vitória de FC Porto (2) + Vitória de Trabzonspor (1) + Vitória de Athletic Bilbao (1)",
+        "odd": 10.49,
+        "prob": 0.07583491098632644,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Al-Riyadh",
+                "away": "Al-Hilal",
+                "escolha": "Vitória de Al-Hilal (2)"
+            },
+            {
+                "home": "Rio Ave FC",
+                "away": "Benfica",
+                "escolha": "Vitória de Benfica (2)"
+            },
+            {
+                "home": "Chelsea",
+                "away": "Aston Villa",
+                "escolha": "1X (Chelsea ou Empate)"
+            },
+            {
+                "home": "Al-Ittihad",
+                "away": "Al-Shabab",
+                "escolha": "1X (Al-Ittihad ou Empate)"
+            },
+            {
+                "home": "Famalicão",
+                "away": "FC Porto",
+                "escolha": "Vitória de FC Porto (2)"
+            },
+            {
+                "home": "Trabzonspor",
+                "away": "Kocaelispor",
+                "escolha": "Vitória de Trabzonspor (1)"
+            },
+            {
+                "home": "Athletic Bilbao",
+                "away": "Real Betis",
+                "escolha": "Vitória de Athletic Bilbao (1)"
+            }
+        ]
     }
 ]
