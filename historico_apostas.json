@@ -1,841 +1,865 @@
 [
- {
-  "id": "2026-10-20_Fenerbahce_Slavia Praha_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Fenerbahce",
-  "away": "Slavia Praha",
-  "escolha": "Vitória de Fenerbahce (1)",
-  "odd": 1.09,
-  "ev": null,
-  "status": "RED",
-  "placar": "2-2",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_AS Roma_ŠK Slovan Bratislava_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "AS Roma",
-  "away": "ŠK Slovan Bratislava",
-  "escolha": "Vitória de AS Roma (1)",
-  "odd": 1.1,
-  "ev": null,
-  "status": "GREEN",
-  "placar": "4-0",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Manchester City_AEK Athens_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Manchester City",
-  "away": "AEK Athens",
-  "escolha": "Vitória de Manchester City (1)",
-  "odd": 1.17,
-  "ev": null,
-  "status": "GREEN",
-  "placar": "5-1",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Napoli_Bodø/Glimt_sing",
-  "data": "2026-10-20",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Napoli",
-  "away": "Bodø/Glimt",
-  "escolha": "Vitória de Napoli",
-  "odd": 1.74,
-  "ev": 0.0097,
-  "status": "GREEN",
-  "placar": "4-3",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Liverpool_Villarreal_sing",
-  "data": "2026-10-20",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Liverpool",
-  "away": "Villarreal",
-  "escolha": "Vitória de Liverpool",
-  "odd": 1.52,
-  "ev": -0.0468,
-  "status": "GREEN",
-  "placar": "4-3",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Porto_PSV Eindhoven_sing",
-  "data": "2026-10-20",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Porto",
-  "away": "PSV Eindhoven",
-  "escolha": "Vitória de Porto",
-  "odd": 1.48,
-  "ev": -0.0494,
-  "status": "RED",
-  "placar": "0-1",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_sing",
-  "data": "2026-10-20",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "VfB Stuttgart",
-  "away": "Atlético Madrid",
-  "escolha": "Vitória de Atlético Madrid",
-  "odd": 2.2,
-  "ev": -0.0637,
-  "status": "RED",
-  "placar": "1-1",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Sabah FK_Borussia Dortmund_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Sabah FK",
-  "away": "Borussia Dortmund",
-  "escolha": "Vitória de Borussia Dortmund (2)",
-  "odd": 1.01,
-  "ev": null,
-  "status": "GREEN",
-  "placar": "1-2",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "VfB Stuttgart",
-  "away": "Atlético Madrid",
-  "escolha": "X2 (Atlético Madrid ou Empate)",
-  "odd": 1.38,
-  "ev": null,
-  "status": "GREEN",
-  "placar": "1-1",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-20_Porto_PSV Eindhoven_mult",
-  "data": "2026-10-20",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Porto",
-  "away": "PSV Eindhoven",
-  "escolha": "Vitória de Porto (1)",
-  "odd": 1.48,
-  "ev": null,
-  "status": "RED",
-  "placar": "0-1",
-  "data_resolucao": "2026-10-21"
- },
- {
-  "id": "2026-10-21_Lille_Galatasaray_sing",
-  "data": "2026-10-21",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Lille",
-  "away": "Galatasaray",
-  "escolha": "Vitória de Lille",
-  "odd": 2.24,
-  "ev": -0.0073,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Como_Manchester United_sing",
-  "data": "2026-10-21",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Como",
-  "away": "Manchester United",
-  "escolha": "Vitória de Como",
-  "odd": 2.31,
-  "ev": -0.0188,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Levante_Athletic Bilbao_sing",
-  "data": "2026-10-21",
-  "tipo": "Singular",
-  "liga": "La Liga 🇪🇸",
-  "home": "Levante",
-  "away": "Athletic Bilbao",
-  "escolha": "Vitória de Athletic Bilbao",
-  "odd": 2.1,
-  "ev": -0.0202,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Bayern Munich_Arsenal_sing",
-  "data": "2026-10-21",
-  "tipo": "Singular",
-  "liga": "Champions League 🇪🇺",
-  "home": "Bayern Munich",
-  "away": "Arsenal",
-  "escolha": "Vitória de Bayern Munich",
-  "odd": 2.08,
-  "ev": -0.0322,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Levante_Athletic Bilbao_mult",
-  "data": "2026-10-21",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Levante",
-  "away": "Athletic Bilbao",
-  "escolha": "X2 (Athletic Bilbao ou Empate)",
-  "odd": 1.38,
-  "ev": null,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Bayern Munich_Arsenal_mult",
-  "data": "2026-10-21",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Bayern Munich",
-  "away": "Arsenal",
-  "escolha": "1X (Bayern Munich ou Empate)",
-  "odd": 1.35,
-  "ev": null,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Aston Villa_Viking FK_mult",
-  "data": "2026-10-21",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Aston Villa",
-  "away": "Viking FK",
-  "escolha": "Vitória de Aston Villa (1)",
-  "odd": 1.26,
-  "ev": null,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Inter Milan_Shakhtar Donetsk_mult",
-  "data": "2026-10-21",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Inter Milan",
-  "away": "Shakhtar Donetsk",
-  "escolha": "Vitória de Inter Milan (1)",
-  "odd": 1.21,
-  "ev": null,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-10-21_Sporting Lisbon_LASK_mult",
-  "data": "2026-10-21",
-  "tipo": "Múltipla",
-  "liga": "Geral",
-  "home": "Sporting Lisbon",
-  "away": "LASK",
-  "escolha": "Vitória de Sporting Lisbon (1)",
-  "odd": 1.18,
-  "ev": null,
-  "status": "PENDING",
-  "placar": null
- },
- {
-  "id": "2026-12-18_multipla",
-  "data": "2026-12-18",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Vitória de Inter Milan (2) + 1X (Al-Taawoun ou Empate) + Vitória de Bayern Munich (1) + 1X (Amed SK ou Empate) + X2 (Lazio ou Empate) + Vitória de Fenerbahce (2) + Vitória de SC Telstar (1)",
-  "odd": 12.12,
-  "prob": 0.06079543157041551,
-  "status": "RED",
-  "placar": null,
-  "legs": [
-   {
-    "home": "Lecce",
-    "away": "Inter Milan",
-    "escolha": "Vitória de Inter Milan (2)"
-   },
-   {
-    "home": "Al-Taawoun",
-    "away": "Al-Faisaly KSA FC",
-    "escolha": "1X (Al-Taawoun ou Empate)"
-   },
-   {
-    "home": "Bayern Munich",
-    "away": "Werder Bremen",
-    "escolha": "Vitória de Bayern Munich (1)"
-   },
-   {
-    "home": "Amed SK",
-    "away": "Goztepe",
-    "escolha": "1X (Amed SK ou Empate)"
-   },
-   {
-    "home": "Frosinone",
-    "away": "Lazio",
-    "escolha": "X2 (Lazio ou Empate)"
-   },
-   {
-    "home": "Kasimpasa SK",
-    "away": "Fenerbahce",
-    "escolha": "Vitória de Fenerbahce (2)"
-   },
-   {
-    "home": "SC Telstar",
-    "away": "Willem II",
-    "escolha": "Vitória de SC Telstar (1)"
-   }
-  ]
- },
- {
-  "id": "2026-12-17_FK_Borac_Banja_Luka_Riga_FC_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "FK Borac Banja Luka",
-  "away": "Riga FC",
-  "escolha": "Vitória de Riga FC",
-  "odd": 4.1,
-  "prob": 0.2668533219674563,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Pafos_FC_Hearts_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Pafos FC",
-  "away": "Hearts",
-  "escolha": "Vitória de Hearts",
-  "odd": 2.95,
-  "prob": 0.3532531460165648,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Red_Star_Belgrade_Trabzonspor_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Red Star Belgrade",
-  "away": "Trabzonspor",
-  "escolha": "Vitória de Trabzonspor",
-  "odd": 3.3,
-  "prob": 0.3157602766101863,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Andorra_CF_Tenerife_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Andorra CF",
-  "away": "Tenerife",
-  "escolha": "Vitória de Tenerife",
-  "odd": 4.0,
-  "prob": 0.25991143675190326,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-17_FC_Lugano_Sint_Truiden_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "FC Lugano",
-  "away": "Sint Truiden",
-  "escolha": "Vitória de Sint Truiden",
-  "odd": 3.3,
-  "prob": 0.3140605530930432,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Universitatea_Craiova_FC_Copenhagen_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Universitatea Craiova",
-  "away": "FC Copenhagen",
-  "escolha": "Vitória de Universitatea Craiova",
-  "odd": 2.54,
-  "prob": 0.3959000191271948,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Cádiz_CF_Sporting_Gijón_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Cádiz CF",
-  "away": "Sporting Gijón",
-  "escolha": "Vitória de Sporting Gijón",
-  "odd": 2.72,
-  "prob": 0.3692749424594194,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-17_Gent_SK_Brann_sing",
-  "data": "2026-12-17",
-  "tipo": "Singular",
-  "home": "Gent",
-  "away": "SK Brann",
-  "escolha": "Vitória de Gent",
-  "odd": 1.83,
-  "prob": 0.5423203031885004,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-17_multipla",
-  "data": "2026-12-17",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Vitória de AS Monaco (1) + Vitória de Real Madrid (2) + Vitória de Al-Hilal (1) + Vitória de FC Nordsjaelland (1) + Vitória de FC Twente Enschede (1) + Vitória de Atalanta BC (1) + Vitória de SC Freiburg (2)",
-  "odd": 2.4,
-  "prob": 0.29293144050047965,
-  "status": "GREEN",
-  "placar": null,
-  "legs": [
-   {
-    "home": "AS Monaco",
-    "away": "Lincoln Red Imps FC",
-    "escolha": "Vitória de AS Monaco (1)"
-   },
-   {
-    "home": "Real Ávila",
-    "away": "Real Madrid",
-    "escolha": "Vitória de Real Madrid (2)"
-   },
-   {
-    "home": "Al-Hilal",
-    "away": "Abha Club",
-    "escolha": "Vitória de Al-Hilal (1)"
-   },
-   {
-    "home": "FC Nordsjaelland",
-    "away": "KuPS Kuopio",
-    "escolha": "Vitória de FC Nordsjaelland (1)"
-   },
-   {
-    "home": "FC Twente Enschede",
-    "away": "FC Kairat",
-    "escolha": "Vitória de FC Twente Enschede (1)"
-   },
-   {
-    "home": "Atalanta BC",
-    "away": "Mjällby AIF",
-    "escolha": "Vitória de Atalanta BC (1)"
-   },
-   {
-    "home": "FK Kauno Žalgiris",
-    "away": "SC Freiburg",
-    "escolha": "Vitória de SC Freiburg (2)"
-   }
-  ]
- },
- {
-  "id": "2026-12-18_Frosinone_Lazio_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Frosinone",
-  "away": "Lazio",
-  "escolha": "Vitória de Frosinone",
-  "odd": 3.35,
-  "prob": 0.3225679618665967,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Al-Taawoun_Al-Faisaly_KSA_FC_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Al-Taawoun",
-  "away": "Al-Faisaly KSA FC",
-  "escolha": "Vitória de Al-Faisaly KSA FC",
-  "odd": 3.75,
-  "prob": 0.28013753115581175,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Royal_Antwerp_Leuven_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Royal Antwerp",
-  "away": "Leuven",
-  "escolha": "Vitória de Royal Antwerp",
-  "odd": 2.68,
-  "prob": 0.3831304210094865,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Amed_SK_Goztepe_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Amed SK",
-  "away": "Goztepe",
-  "escolha": "Vitória de Amed SK",
-  "odd": 2.36,
-  "prob": 0.43075459410785166,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Bayern_Munich_Werder_Bremen_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Bayern Munich",
-  "away": "Werder Bremen",
-  "escolha": "Vitória de Bayern Munich",
-  "odd": 1.41,
-  "prob": 0.7027904183265162,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-18_SC_Telstar_Willem_II_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "SC Telstar",
-  "away": "Willem II",
-  "escolha": "Vitória de SC Telstar",
-  "odd": 1.82,
-  "prob": 0.5396320358378863,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Lecce_Inter_Milan_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Lecce",
-  "away": "Inter Milan",
-  "escolha": "Vitória de Inter Milan",
-  "odd": 1.32,
-  "prob": 0.737241233061061,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-18_Kasimpasa_SK_Fenerbahce_sing",
-  "data": "2026-12-18",
-  "tipo": "Singular",
-  "home": "Kasimpasa SK",
-  "away": "Fenerbahce",
-  "escolha": "Vitória de Fenerbahce",
-  "odd": 1.5,
-  "prob": 0.6441677883362933,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-19_multipla",
-  "data": "2026-12-19",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Vitória de Barcelona (1) + Vitória de Galatasaray (1) + Vitória de Manchester City (1) + 1X (Valencia ou Empate) + Vitória de Torku Konyaspor (1) + Vitória de Bournemouth (1) + X2 (Villarreal ou Empate)",
-  "odd": 6.46,
-  "prob": 0.12443683609135386,
-  "status": "RED",
-  "placar": null,
-  "legs": [
-   {
-    "home": "Barcelona",
-    "away": "Real Sociedad",
-    "escolha": "Vitória de Barcelona (1)"
-   },
-   {
-    "home": "Galatasaray",
-    "away": "Alanyaspor",
-    "escolha": "Vitória de Galatasaray (1)"
-   },
-   {
-    "home": "Manchester City",
-    "away": "Hull City",
-    "escolha": "Vitória de Manchester City (1)"
-   },
-   {
-    "home": "Valencia",
-    "away": "Espanyol",
-    "escolha": "1X (Valencia ou Empate)"
-   },
-   {
-    "home": "Torku Konyaspor",
-    "away": "Eyüpspor",
-    "escolha": "Vitória de Torku Konyaspor (1)"
-   },
-   {
-    "home": "Bournemouth",
-    "away": "Coventry City",
-    "escolha": "Vitória de Bournemouth (1)"
-   },
-   {
-    "home": "CA Osasuna",
-    "away": "Villarreal",
-    "escolha": "X2 (Villarreal ou Empate)"
-   }
-  ]
- },
- {
-  "id": "2026-12-20_multipla",
-  "data": "2026-12-20",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Vitória de PSV Eindhoven (1) + Vitória de Real Madrid (2) + 1X (Torino ou Empate) + 1X (CF Estrela ou Empate) + X2 (Atlético Madrid ou Empate) + Vitória de Brighton and Hove Albion (1) + 1X (Nottingham Forest ou Empate)",
-  "odd": 6.64,
-  "prob": 0.1379834648093762,
-  "status": "GREEN",
-  "placar": null,
-  "legs": [
-   {
-    "home": "PSV Eindhoven",
-    "away": "FC Zwolle",
-    "escolha": "Vitória de PSV Eindhoven (1)"
-   },
-   {
-    "home": "Deportivo La Coruña",
-    "away": "Real Madrid",
-    "escolha": "Vitória de Real Madrid (2)"
-   },
-   {
-    "home": "Torino",
-    "away": "Cagliari",
-    "escolha": "1X (Torino ou Empate)"
-   },
-   {
-    "home": "CF Estrela",
-    "away": "CS Maritimo",
-    "escolha": "1X (CF Estrela ou Empate)"
-   },
-   {
-    "home": "Celta Vigo",
-    "away": "Atlético Madrid",
-    "escolha": "X2 (Atlético Madrid ou Empate)"
-   },
-   {
-    "home": "Brighton and Hove Albion",
-    "away": "Ipswich Town",
-    "escolha": "Vitória de Brighton and Hove Albion (1)"
-   },
-   {
-    "home": "Nottingham Forest",
-    "away": "Everton",
-    "escolha": "1X (Nottingham Forest ou Empate)"
-   }
-  ]
- },
- {
-  "id": "2026-12-19_AS_Roma_Juventus_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "AS Roma",
-  "away": "Juventus",
-  "escolha": "Vitória de Juventus",
-  "odd": 3.9,
-  "prob": 0.29264320163071733,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-19_Liverpool_Tottenham_Hotspur_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "Liverpool",
-  "away": "Tottenham Hotspur",
-  "escolha": "Vitória de Tottenham Hotspur",
-  "odd": 4.1,
-  "prob": 0.2668412126613745,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-19_RB_Leipzig_Borussia_Dortmund_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "RB Leipzig",
-  "away": "Borussia Dortmund",
-  "escolha": "Vitória de Borussia Dortmund",
-  "odd": 4.0,
-  "prob": 0.2713392376183791,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-19_Brentford_Newcastle_United_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "Brentford",
-  "away": "Newcastle United",
-  "escolha": "Vitória de Newcastle United",
-  "odd": 3.75,
-  "prob": 0.2860901870965526,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-19_Alverca_Gil_Vicente_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "Alverca",
-  "away": "Gil Vicente",
-  "escolha": "Vitória de Gil Vicente",
-  "odd": 3.35,
-  "prob": 0.31892224717530204,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-19_CA_Osasuna_Villarreal_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "CA Osasuna",
-  "away": "Villarreal",
-  "escolha": "Vitória de CA Osasuna",
-  "odd": 3.5,
-  "prob": 0.3047861872314769,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-19_Valencia_Espanyol_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "Valencia",
-  "away": "Espanyol",
-  "escolha": "Vitória de Espanyol",
-  "odd": 3.7,
-  "prob": 0.2880433859292132,
-  "status": "GREEN",
-  "placar": null
- },
- {
-  "id": "2026-12-19_Arouca_Casa_Pia_sing",
-  "data": "2026-12-19",
-  "tipo": "Singular",
-  "home": "Arouca",
-  "away": "Casa Pia",
-  "escolha": "Vitória de Casa Pia",
-  "odd": 3.8,
-  "prob": 0.2796260940477363,
-  "status": "RED",
-  "placar": null
- },
- {
-  "id": "2026-12-21_multipla",
-  "data": "2026-12-21",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Vitória de Al-Hilal (2) + Vitória de Benfica (2) + 1X (Chelsea ou Empate) + 1X (Al-Ittihad ou Empate) + Vitória de FC Porto (2) + Vitória de Trabzonspor (1) + Vitória de Athletic Bilbao (1)",
-  "odd": 10.49,
-  "prob": 0.07583491098632644,
-  "status": "PENDING",
-  "placar": null,
-  "legs": [
-   {
-    "home": "Al-Riyadh",
-    "away": "Al-Hilal",
-    "escolha": "Vitória de Al-Hilal (2)"
-   },
-   {
-    "home": "Rio Ave FC",
-    "away": "Benfica",
-    "escolha": "Vitória de Benfica (2)"
-   },
-   {
-    "home": "Chelsea",
-    "away": "Aston Villa",
-    "escolha": "1X (Chelsea ou Empate)"
-   },
-   {
-    "home": "Al-Ittihad",
-    "away": "Al-Shabab",
-    "escolha": "1X (Al-Ittihad ou Empate)"
-   },
-   {
-    "home": "Famalicão",
-    "away": "FC Porto",
-    "escolha": "Vitória de FC Porto (2)"
-   },
-   {
-    "home": "Trabzonspor",
-    "away": "Kocaelispor",
-    "escolha": "Vitória de Trabzonspor (1)"
-   },
-   {
-    "home": "Athletic Bilbao",
-    "away": "Real Betis",
-    "escolha": "Vitória de Athletic Bilbao (1)"
-   }
-  ]
- },
- {
-  "id": "2026-12-16_multipla",
-  "data": "2026-12-16",
-  "tipo": "Múltipla",
-  "home": "Múltipla 7 jogos",
-  "away": "",
-  "escolha": "Registo manual (green confirmada na Betclic, odd 5.58)",
-  "odd": 5.58,
-  "prob": null,
-  "status": "GREEN",
-  "placar": null,
-  "legs": [
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   },
-   {
-    "home": "Registo manual",
-    "away": "",
-    "escolha": "GREEN"
-   }
-  ]
- }
+    {
+        "id": "2026-10-20_Fenerbahce_Slavia Praha_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Fenerbahce",
+        "away": "Slavia Praha",
+        "escolha": "Vitória de Fenerbahce (1)",
+        "odd": 1.09,
+        "ev": null,
+        "status": "RED",
+        "placar": "2-2",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_AS Roma_ŠK Slovan Bratislava_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "AS Roma",
+        "away": "ŠK Slovan Bratislava",
+        "escolha": "Vitória de AS Roma (1)",
+        "odd": 1.1,
+        "ev": null,
+        "status": "GREEN",
+        "placar": "4-0",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Manchester City_AEK Athens_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Manchester City",
+        "away": "AEK Athens",
+        "escolha": "Vitória de Manchester City (1)",
+        "odd": 1.17,
+        "ev": null,
+        "status": "GREEN",
+        "placar": "5-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Napoli_Bodø/Glimt_sing",
+        "data": "2026-10-20",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Napoli",
+        "away": "Bodø/Glimt",
+        "escolha": "Vitória de Napoli",
+        "odd": 1.74,
+        "ev": 0.0097,
+        "status": "GREEN",
+        "placar": "4-3",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Liverpool_Villarreal_sing",
+        "data": "2026-10-20",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Liverpool",
+        "away": "Villarreal",
+        "escolha": "Vitória de Liverpool",
+        "odd": 1.52,
+        "ev": -0.0468,
+        "status": "GREEN",
+        "placar": "4-3",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Porto_PSV Eindhoven_sing",
+        "data": "2026-10-20",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Porto",
+        "away": "PSV Eindhoven",
+        "escolha": "Vitória de Porto",
+        "odd": 1.48,
+        "ev": -0.0494,
+        "status": "RED",
+        "placar": "0-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_sing",
+        "data": "2026-10-20",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "VfB Stuttgart",
+        "away": "Atlético Madrid",
+        "escolha": "Vitória de Atlético Madrid",
+        "odd": 2.2,
+        "ev": -0.0637,
+        "status": "RED",
+        "placar": "1-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Sabah FK_Borussia Dortmund_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Sabah FK",
+        "away": "Borussia Dortmund",
+        "escolha": "Vitória de Borussia Dortmund (2)",
+        "odd": 1.01,
+        "ev": null,
+        "status": "GREEN",
+        "placar": "1-2",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_VfB Stuttgart_Atlético Madrid_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "VfB Stuttgart",
+        "away": "Atlético Madrid",
+        "escolha": "X2 (Atlético Madrid ou Empate)",
+        "odd": 1.38,
+        "ev": null,
+        "status": "GREEN",
+        "placar": "1-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-20_Porto_PSV Eindhoven_mult",
+        "data": "2026-10-20",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Porto",
+        "away": "PSV Eindhoven",
+        "escolha": "Vitória de Porto (1)",
+        "odd": 1.48,
+        "ev": null,
+        "status": "RED",
+        "placar": "0-1",
+        "data_resolucao": "2026-10-21"
+    },
+    {
+        "id": "2026-10-21_Lille_Galatasaray_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Lille",
+        "away": "Galatasaray",
+        "escolha": "Vitória de Lille",
+        "odd": 2.24,
+        "ev": -0.0073,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Como_Manchester United_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Como",
+        "away": "Manchester United",
+        "escolha": "Vitória de Como",
+        "odd": 2.31,
+        "ev": -0.0188,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Levante_Athletic Bilbao_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "La Liga 🇪🇸",
+        "home": "Levante",
+        "away": "Athletic Bilbao",
+        "escolha": "Vitória de Athletic Bilbao",
+        "odd": 2.1,
+        "ev": -0.0202,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Bayern Munich_Arsenal_sing",
+        "data": "2026-10-21",
+        "tipo": "Singular",
+        "liga": "Champions League 🇪🇺",
+        "home": "Bayern Munich",
+        "away": "Arsenal",
+        "escolha": "Vitória de Bayern Munich",
+        "odd": 2.08,
+        "ev": -0.0322,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Levante_Athletic Bilbao_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Levante",
+        "away": "Athletic Bilbao",
+        "escolha": "X2 (Athletic Bilbao ou Empate)",
+        "odd": 1.38,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Bayern Munich_Arsenal_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Bayern Munich",
+        "away": "Arsenal",
+        "escolha": "1X (Bayern Munich ou Empate)",
+        "odd": 1.35,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Aston Villa_Viking FK_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Aston Villa",
+        "away": "Viking FK",
+        "escolha": "Vitória de Aston Villa (1)",
+        "odd": 1.26,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Inter Milan_Shakhtar Donetsk_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Inter Milan",
+        "away": "Shakhtar Donetsk",
+        "escolha": "Vitória de Inter Milan (1)",
+        "odd": 1.21,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-10-21_Sporting Lisbon_LASK_mult",
+        "data": "2026-10-21",
+        "tipo": "Múltipla",
+        "liga": "Geral",
+        "home": "Sporting Lisbon",
+        "away": "LASK",
+        "escolha": "Vitória de Sporting Lisbon (1)",
+        "odd": 1.18,
+        "ev": null,
+        "status": "PENDING",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_multipla",
+        "data": "2026-12-18",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Inter Milan (2) + 1X (Al-Taawoun ou Empate) + Vitória de Bayern Munich (1) + 1X (Amed SK ou Empate) + X2 (Lazio ou Empate) + Vitória de Fenerbahce (2) + Vitória de SC Telstar (1)",
+        "odd": 12.12,
+        "prob": 0.06079543157041551,
+        "status": "RED",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Lecce",
+                "away": "Inter Milan",
+                "escolha": "Vitória de Inter Milan (2)"
+            },
+            {
+                "home": "Al-Taawoun",
+                "away": "Al-Faisaly KSA FC",
+                "escolha": "1X (Al-Taawoun ou Empate)"
+            },
+            {
+                "home": "Bayern Munich",
+                "away": "Werder Bremen",
+                "escolha": "Vitória de Bayern Munich (1)"
+            },
+            {
+                "home": "Amed SK",
+                "away": "Goztepe",
+                "escolha": "1X (Amed SK ou Empate)"
+            },
+            {
+                "home": "Frosinone",
+                "away": "Lazio",
+                "escolha": "X2 (Lazio ou Empate)"
+            },
+            {
+                "home": "Kasimpasa SK",
+                "away": "Fenerbahce",
+                "escolha": "Vitória de Fenerbahce (2)"
+            },
+            {
+                "home": "SC Telstar",
+                "away": "Willem II",
+                "escolha": "Vitória de SC Telstar (1)"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-17_FK_Borac_Banja_Luka_Riga_FC_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "FK Borac Banja Luka",
+        "away": "Riga FC",
+        "escolha": "Vitória de Riga FC",
+        "odd": 4.1,
+        "prob": 0.2668533219674563,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Pafos_FC_Hearts_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Pafos FC",
+        "away": "Hearts",
+        "escolha": "Vitória de Hearts",
+        "odd": 2.95,
+        "prob": 0.3532531460165648,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Red_Star_Belgrade_Trabzonspor_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Red Star Belgrade",
+        "away": "Trabzonspor",
+        "escolha": "Vitória de Trabzonspor",
+        "odd": 3.3,
+        "prob": 0.3157602766101863,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Andorra_CF_Tenerife_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Andorra CF",
+        "away": "Tenerife",
+        "escolha": "Vitória de Tenerife",
+        "odd": 4.0,
+        "prob": 0.25991143675190326,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_FC_Lugano_Sint_Truiden_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "FC Lugano",
+        "away": "Sint Truiden",
+        "escolha": "Vitória de Sint Truiden",
+        "odd": 3.3,
+        "prob": 0.3140605530930432,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Universitatea_Craiova_FC_Copenhagen_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Universitatea Craiova",
+        "away": "FC Copenhagen",
+        "escolha": "Vitória de Universitatea Craiova",
+        "odd": 2.54,
+        "prob": 0.3959000191271948,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Cádiz_CF_Sporting_Gijón_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Cádiz CF",
+        "away": "Sporting Gijón",
+        "escolha": "Vitória de Sporting Gijón",
+        "odd": 2.72,
+        "prob": 0.3692749424594194,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_Gent_SK_Brann_sing",
+        "data": "2026-12-17",
+        "tipo": "Singular",
+        "home": "Gent",
+        "away": "SK Brann",
+        "escolha": "Vitória de Gent",
+        "odd": 1.83,
+        "prob": 0.5423203031885004,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-17_multipla",
+        "data": "2026-12-17",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de AS Monaco (1) + Vitória de Real Madrid (2) + Vitória de Al-Hilal (1) + Vitória de FC Nordsjaelland (1) + Vitória de FC Twente Enschede (1) + Vitória de Atalanta BC (1) + Vitória de SC Freiburg (2)",
+        "odd": 2.4,
+        "prob": 0.29293144050047965,
+        "status": "GREEN",
+        "placar": null,
+        "legs": [
+            {
+                "home": "AS Monaco",
+                "away": "Lincoln Red Imps FC",
+                "escolha": "Vitória de AS Monaco (1)"
+            },
+            {
+                "home": "Real Ávila",
+                "away": "Real Madrid",
+                "escolha": "Vitória de Real Madrid (2)"
+            },
+            {
+                "home": "Al-Hilal",
+                "away": "Abha Club",
+                "escolha": "Vitória de Al-Hilal (1)"
+            },
+            {
+                "home": "FC Nordsjaelland",
+                "away": "KuPS Kuopio",
+                "escolha": "Vitória de FC Nordsjaelland (1)"
+            },
+            {
+                "home": "FC Twente Enschede",
+                "away": "FC Kairat",
+                "escolha": "Vitória de FC Twente Enschede (1)"
+            },
+            {
+                "home": "Atalanta BC",
+                "away": "Mjällby AIF",
+                "escolha": "Vitória de Atalanta BC (1)"
+            },
+            {
+                "home": "FK Kauno Žalgiris",
+                "away": "SC Freiburg",
+                "escolha": "Vitória de SC Freiburg (2)"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-18_Frosinone_Lazio_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Frosinone",
+        "away": "Lazio",
+        "escolha": "Vitória de Frosinone",
+        "odd": 3.35,
+        "prob": 0.3225679618665967,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Al-Taawoun_Al-Faisaly_KSA_FC_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Al-Taawoun",
+        "away": "Al-Faisaly KSA FC",
+        "escolha": "Vitória de Al-Faisaly KSA FC",
+        "odd": 3.75,
+        "prob": 0.28013753115581175,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Royal_Antwerp_Leuven_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Royal Antwerp",
+        "away": "Leuven",
+        "escolha": "Vitória de Royal Antwerp",
+        "odd": 2.68,
+        "prob": 0.3831304210094865,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Amed_SK_Goztepe_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Amed SK",
+        "away": "Goztepe",
+        "escolha": "Vitória de Amed SK",
+        "odd": 2.36,
+        "prob": 0.43075459410785166,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Bayern_Munich_Werder_Bremen_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Bayern Munich",
+        "away": "Werder Bremen",
+        "escolha": "Vitória de Bayern Munich",
+        "odd": 1.41,
+        "prob": 0.7027904183265162,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_SC_Telstar_Willem_II_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "SC Telstar",
+        "away": "Willem II",
+        "escolha": "Vitória de SC Telstar",
+        "odd": 1.82,
+        "prob": 0.5396320358378863,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Lecce_Inter_Milan_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Lecce",
+        "away": "Inter Milan",
+        "escolha": "Vitória de Inter Milan",
+        "odd": 1.32,
+        "prob": 0.737241233061061,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-18_Kasimpasa_SK_Fenerbahce_sing",
+        "data": "2026-12-18",
+        "tipo": "Singular",
+        "home": "Kasimpasa SK",
+        "away": "Fenerbahce",
+        "escolha": "Vitória de Fenerbahce",
+        "odd": 1.5,
+        "prob": 0.6441677883362933,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_multipla",
+        "data": "2026-12-19",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Barcelona (1) + Vitória de Galatasaray (1) + Vitória de Manchester City (1) + 1X (Valencia ou Empate) + Vitória de Torku Konyaspor (1) + Vitória de Bournemouth (1) + X2 (Villarreal ou Empate)",
+        "odd": 6.46,
+        "prob": 0.12443683609135386,
+        "status": "RED",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Barcelona",
+                "away": "Real Sociedad",
+                "escolha": "Vitória de Barcelona (1)"
+            },
+            {
+                "home": "Galatasaray",
+                "away": "Alanyaspor",
+                "escolha": "Vitória de Galatasaray (1)"
+            },
+            {
+                "home": "Manchester City",
+                "away": "Hull City",
+                "escolha": "Vitória de Manchester City (1)"
+            },
+            {
+                "home": "Valencia",
+                "away": "Espanyol",
+                "escolha": "1X (Valencia ou Empate)"
+            },
+            {
+                "home": "Torku Konyaspor",
+                "away": "Eyüpspor",
+                "escolha": "Vitória de Torku Konyaspor (1)"
+            },
+            {
+                "home": "Bournemouth",
+                "away": "Coventry City",
+                "escolha": "Vitória de Bournemouth (1)"
+            },
+            {
+                "home": "CA Osasuna",
+                "away": "Villarreal",
+                "escolha": "X2 (Villarreal ou Empate)"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-20_multipla",
+        "data": "2026-12-20",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de PSV Eindhoven (1) + Vitória de Real Madrid (2) + 1X (Torino ou Empate) + 1X (CF Estrela ou Empate) + X2 (Atlético Madrid ou Empate) + Vitória de Brighton and Hove Albion (1) + 1X (Nottingham Forest ou Empate)",
+        "odd": 6.64,
+        "prob": 0.1379834648093762,
+        "status": "GREEN",
+        "placar": null,
+        "legs": [
+            {
+                "home": "PSV Eindhoven",
+                "away": "FC Zwolle",
+                "escolha": "Vitória de PSV Eindhoven (1)"
+            },
+            {
+                "home": "Deportivo La Coruña",
+                "away": "Real Madrid",
+                "escolha": "Vitória de Real Madrid (2)"
+            },
+            {
+                "home": "Torino",
+                "away": "Cagliari",
+                "escolha": "1X (Torino ou Empate)"
+            },
+            {
+                "home": "CF Estrela",
+                "away": "CS Maritimo",
+                "escolha": "1X (CF Estrela ou Empate)"
+            },
+            {
+                "home": "Celta Vigo",
+                "away": "Atlético Madrid",
+                "escolha": "X2 (Atlético Madrid ou Empate)"
+            },
+            {
+                "home": "Brighton and Hove Albion",
+                "away": "Ipswich Town",
+                "escolha": "Vitória de Brighton and Hove Albion (1)"
+            },
+            {
+                "home": "Nottingham Forest",
+                "away": "Everton",
+                "escolha": "1X (Nottingham Forest ou Empate)"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-19_AS_Roma_Juventus_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "AS Roma",
+        "away": "Juventus",
+        "escolha": "Vitória de Juventus",
+        "odd": 3.9,
+        "prob": 0.29264320163071733,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Liverpool_Tottenham_Hotspur_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Liverpool",
+        "away": "Tottenham Hotspur",
+        "escolha": "Vitória de Tottenham Hotspur",
+        "odd": 4.1,
+        "prob": 0.2668412126613745,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_RB_Leipzig_Borussia_Dortmund_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "RB Leipzig",
+        "away": "Borussia Dortmund",
+        "escolha": "Vitória de Borussia Dortmund",
+        "odd": 4.0,
+        "prob": 0.2713392376183791,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Brentford_Newcastle_United_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Brentford",
+        "away": "Newcastle United",
+        "escolha": "Vitória de Newcastle United",
+        "odd": 3.75,
+        "prob": 0.2860901870965526,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Alverca_Gil_Vicente_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Alverca",
+        "away": "Gil Vicente",
+        "escolha": "Vitória de Gil Vicente",
+        "odd": 3.35,
+        "prob": 0.31892224717530204,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_CA_Osasuna_Villarreal_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "CA Osasuna",
+        "away": "Villarreal",
+        "escolha": "Vitória de CA Osasuna",
+        "odd": 3.5,
+        "prob": 0.3047861872314769,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Valencia_Espanyol_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Valencia",
+        "away": "Espanyol",
+        "escolha": "Vitória de Espanyol",
+        "odd": 3.7,
+        "prob": 0.2880433859292132,
+        "status": "GREEN",
+        "placar": null
+    },
+    {
+        "id": "2026-12-19_Arouca_Casa_Pia_sing",
+        "data": "2026-12-19",
+        "tipo": "Singular",
+        "home": "Arouca",
+        "away": "Casa Pia",
+        "escolha": "Vitória de Casa Pia",
+        "odd": 3.8,
+        "prob": 0.2796260940477363,
+        "status": "RED",
+        "placar": null
+    },
+    {
+        "id": "2026-12-21_multipla",
+        "data": "2026-12-21",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Al-Hilal (2) + Vitória de Benfica (2) + 1X (Chelsea ou Empate) + 1X (Al-Ittihad ou Empate) + Vitória de FC Porto (2) + Vitória de Trabzonspor (1) + Vitória de Athletic Bilbao (1)",
+        "odd": 10.49,
+        "prob": 0.07583491098632644,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Al-Riyadh",
+                "away": "Al-Hilal",
+                "escolha": "Vitória de Al-Hilal (2)"
+            },
+            {
+                "home": "Rio Ave FC",
+                "away": "Benfica",
+                "escolha": "Vitória de Benfica (2)"
+            },
+            {
+                "home": "Chelsea",
+                "away": "Aston Villa",
+                "escolha": "1X (Chelsea ou Empate)"
+            },
+            {
+                "home": "Al-Ittihad",
+                "away": "Al-Shabab",
+                "escolha": "1X (Al-Ittihad ou Empate)"
+            },
+            {
+                "home": "Famalicão",
+                "away": "FC Porto",
+                "escolha": "Vitória de FC Porto (2)"
+            },
+            {
+                "home": "Trabzonspor",
+                "away": "Kocaelispor",
+                "escolha": "Vitória de Trabzonspor (1)"
+            },
+            {
+                "home": "Athletic Bilbao",
+                "away": "Real Betis",
+                "escolha": "Vitória de Athletic Bilbao (1)"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-16_multipla",
+        "data": "2026-12-16",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Registo manual (green confirmada na Betclic, odd 5.58)",
+        "odd": 5.58,
+        "prob": null,
+        "status": "GREEN",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            },
+            {
+                "home": "Registo manual",
+                "away": "",
+                "escolha": "GREEN"
+            }
+        ]
+    },
+    {
+        "id": "2026-12-22_multipla",
+        "data": "2026-12-22",
+        "tipo": "Múltipla",
+        "home": "Múltipla 2 jogos",
+        "away": "",
+        "escolha": "Vitória de Sporting Lisbon (1) + Vitória de Braga (1)",
+        "odd": 1.74,
+        "prob": 0.5142837420373247,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Sporting Lisbon",
+                "away": "Estoril",
+                "escolha": "Vitória de Sporting Lisbon (1)"
+            },
+            {
+                "home": "Braga",
+                "away": "Académico de Viseu",
+                "escolha": "Vitória de Braga (1)"
+            }
+        ]
+    }
 ]
