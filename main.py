@@ -130,6 +130,29 @@ LIGAS = {
     "Conference League 🇪🇺": "soccer_uefa_europa_conference_league"
 }
 
+# Ligas só via API-Football (não existem na The Odds API): nome -> (pesquisa, país)
+LIGAS_EXTRA_API = {
+    "Portugal Segunda 🇵🇹": ("Segunda Liga", "Portugal"),
+    "Marrocos Botola Pro 🇲🇦": ("Botola Pro", "Morocco"),
+    "Taça da Grécia 🇬🇷": ("Greek Cup", "Greece"),
+}
+_ids_extra_cache = {}
+def _ids_ligas_extra():
+    if _ids_extra_cache:
+        return _ids_extra_cache
+    for nome, (pesquisa, pais) in LIGAS_EXTRA_API.items():
+        resp = _api_football("leagues", {"search": pesquisa}) or []
+        for item in resp:
+            liga = item.get("league", {})
+            if (item.get("country", {}).get("name") == pais
+                    and pesquisa.lower() in liga.get("name", "").lower()):
+                _ids_extra_cache[liga["id"]] = nome
+                logger.info(f"➕ Liga extra {nome}: id API-Football {liga['id']} ({liga.get('name')})")
+                break
+        else:
+            logger.warning(f"⚠️ Liga extra não encontrada na API-Football: {nome} ({pesquisa}/{pais})")
+    return _ids_extra_cache
+
 class ContextualEngine:
     @staticmethod
     def calcular_fator_calendario(commence_time_str: str) -> float:
@@ -308,7 +331,7 @@ def forca_equipa(nome, sport_key):
         return _cache_stats[chave]
     fator = 1.0
     liga_id = LIGAS_API_FOOTBALL.get(sport_key)
-    equipa_id = _id_equipa(nome)
+    equipa_id = _id_equipa(nome) if liga_id else None
     if liga_id and equipa_id:
         epoca = datetime.now(timezone.utc).year
         if datetime.now(timezone.utc).month < 7:
@@ -517,15 +540,20 @@ def obter_odds(url, ttl=3600):
     return dados
 
 _cache_jogos_dia = {}
-def obter_jogos_dia(dia_str):
+def obter_jogos_dia(dia_str, apenas_extra=False):
     """Jogos+odds do dia via API-Football (cache 60 min). Devolve lista normalizada."""
     import time as _t
-    entrada = _cache_jogos_dia.get(dia_str)
+    chave_cache = dia_str + ("_extra" if apenas_extra else "")
+    entrada = _cache_jogos_dia.get(chave_cache)
     if entrada and _t.time() - entrada[0] < 3600:
         return entrada[1]
     fixtures = _api_football("fixtures", {"date": dia_str}) or []
-    ligas_por_id = {v: k for k, v in LIGAS_API_FOOTBALL.items()}
-    nomes_por_key = {v: k for k, v in LIGAS.items()}
+    if apenas_extra:
+        ligas_por_id = {lid: nome for lid, nome in _ids_ligas_extra().items()}
+        nomes_por_key = {nome: nome for nome in ligas_por_id.values()}
+    else:
+        ligas_por_id = {v: k for k, v in LIGAS_API_FOOTBALL.items()}
+        nomes_por_key = {v: k for k, v in LIGAS.items()}
     info = {}
     ligas_presentes = {}
     for f in fixtures:
@@ -577,7 +605,7 @@ def obter_jogos_dia(dia_str):
                 jogo = dict(base); jogo["bookmakers"] = bookmakers
                 jogos.append(jogo)
     logger.info(f"⚽ API-Football {dia_str}: {len(jogos)} jogos com odds em {len(ligas_presentes)} ligas")
-    _cache_jogos_dia[dia_str] = (_t.time(), jogos)
+    _cache_jogos_dia[chave_cache] = (_t.time(), jogos)
     return jogos
 
 def processar_dados_dia(dias_offset=0):
@@ -596,6 +624,14 @@ def processar_dados_dia(dias_offset=0):
                                 "commence_time": ev.get("commence_time", ""),
                                 "sport_key": sport_key_oa, "nome_liga": nome_liga_oa,
                                 "bookmakers": ev.get("bookmakers", [])})
+    # Ligas extra (Segunda PT, Botola, Taça Grécia): jogos+odds via API-Football
+    try:
+        dia_seg_extra = (dia_alvo + timedelta(days=1)).strftime("%Y-%m-%d")
+        extra = obter_jogos_dia(hoje_str, apenas_extra=True) + obter_jogos_dia(dia_seg_extra, apenas_extra=True)
+        logger.info(f"➕ Ligas extra API-Football: {len(extra)} jogos com odds")
+        jogos_todos = jogos_todos + extra
+    except Exception as e:
+        logger.warning(f"⚠️ Ligas extra API-Football falharam: {e}")
     if not jogos_todos:
         logger.warning("⚠️ The Odds API sem jogos — a tentar API-Football")
         jogos_todos = obter_jogos_dia(hoje_str)
