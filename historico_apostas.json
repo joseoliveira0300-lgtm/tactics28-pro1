@@ -861,5 +861,54 @@
                 "escolha": "Vitória de Braga (1)"
             }
         ]
+    },
+    {
+        "id": "2026-12-26_multipla",
+        "data": "2026-12-26",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Celtic (1) + Vitória de Rangers (2) + Vitória de Club Brugge (1) + 1X (Aston Villa ou Empate) + 1X (Tottenham Hotspur ou Empate) + 1X (St Johnstone ou Empate) + X2 (SK Beveren ou Empate)",
+        "odd": 7.48,
+        "prob": 0.0859955311676595,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Celtic",
+                "away": "Motherwell",
+                "escolha": "Vitória de Celtic (1)"
+            },
+            {
+                "home": "Kilmarnock",
+                "away": "Rangers",
+                "escolha": "Vitória de Rangers (2)"
+            },
+            {
+                "home": "Club Brugge",
+                "away": "Charleroi",
+                "escolha": "Vitória de Club Brugge (1)"
+            },
+            {
+                "home": "Aston Villa",
+                "away": "Leeds United",
+                "escolha": "1X (Aston Villa ou Empate)"
+            },
+            {
+                "home": "Tottenham Hotspur",
+                "away": "Bournemouth",
+                "escolha": "1X (Tottenham Hotspur ou Empate)"
+            },
+            {
+                "home": "St Johnstone",
+                "away": "Aberdeen",
+                "escolha": "1X (St Johnstone ou Empate)"
+            },
+            {
+                "home": "RAAL La Louvière",
+                "away": "SK Beveren",
+                "escolha": "X2 (SK Beveren ou Empate)"
+            }
+        ]
     }
 ]
