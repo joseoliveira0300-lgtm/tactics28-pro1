@@ -871,7 +871,7 @@
         "escolha": "Vitória de Celtic (1) + Vitória de Rangers (2) + Vitória de Club Brugge (1) + 1X (Aston Villa ou Empate) + 1X (Tottenham Hotspur ou Empate) + 1X (St Johnstone ou Empate) + X2 (SK Beveren ou Empate)",
         "odd": 7.48,
         "prob": 0.0859955311676595,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null,
         "legs": [
             {
