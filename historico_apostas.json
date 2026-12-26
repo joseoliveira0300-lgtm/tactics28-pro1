@@ -910,5 +910,54 @@
                 "escolha": "X2 (SK Beveren ou Empate)"
             }
         ]
+    },
+    {
+        "id": "2026-12-27_multipla",
+        "data": "2026-12-27",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "1X (Manchester United ou Empate) + Vitória de Genk (1) + Vitória de Arsenal (2) + X2 (SV Zulte-Waregem ou Empate) + Vitória de Hearts (1) + Vitória de Gent (1) + Vitória de Chelsea (2)",
+        "odd": 17.49,
+        "prob": 0.04574541620525315,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Manchester United",
+                "away": "Nottingham Forest",
+                "escolha": "1X (Manchester United ou Empate)"
+            },
+            {
+                "home": "Genk",
+                "away": "Lommel SK",
+                "escolha": "Vitória de Genk (1)"
+            },
+            {
+                "home": "Crystal Palace",
+                "away": "Arsenal",
+                "escolha": "Vitória de Arsenal (2)"
+            },
+            {
+                "home": "KV Mechelen",
+                "away": "SV Zulte-Waregem",
+                "escolha": "X2 (SV Zulte-Waregem ou Empate)"
+            },
+            {
+                "home": "Hearts",
+                "away": "Hibernian",
+                "escolha": "Vitória de Hearts (1)"
+            },
+            {
+                "home": "Gent",
+                "away": "Royal Antwerp",
+                "escolha": "Vitória de Gent (1)"
+            },
+            {
+                "home": "Coventry City",
+                "away": "Chelsea",
+                "escolha": "Vitória de Chelsea (2)"
+            }
+        ]
     }
 ]
