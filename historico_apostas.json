@@ -959,5 +959,34 @@
                 "escolha": "Vitória de Chelsea (2)"
             }
         ]
+    },
+    {
+        "id": "2026-12-28_multipla",
+        "data": "2026-12-28",
+        "tipo": "Múltipla",
+        "home": "Múltipla 3 jogos",
+        "away": "",
+        "escolha": "Vitória de FC Porto (1) + 1X (Gil Vicente ou Empate) + Vitória de Braga (2)",
+        "odd": 2.57,
+        "prob": 0.35367264103122936,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "FC Porto",
+                "away": "Nacional",
+                "escolha": "Vitória de FC Porto (1)"
+            },
+            {
+                "home": "Gil Vicente",
+                "away": "Arouca",
+                "escolha": "1X (Gil Vicente ou Empate)"
+            },
+            {
+                "home": "CS Maritimo",
+                "away": "Braga",
+                "escolha": "Vitória de Braga (2)"
+            }
+        ]
     }
 ]
