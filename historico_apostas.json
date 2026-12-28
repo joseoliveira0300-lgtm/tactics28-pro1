@@ -988,5 +988,44 @@
                 "escolha": "Vitória de Braga (2)"
             }
         ]
+    },
+    {
+        "id": "2026-12-29_multipla",
+        "data": "2026-12-29",
+        "tipo": "Múltipla",
+        "home": "Múltipla 5 jogos",
+        "away": "",
+        "escolha": "X2 (Famalicão ou Empate) + X2 (Brighton and Hove Albion ou Empate) + Vitória de Manchester City (2) + Vitória de Benfica (1) + Vitória de Leeds United (2)",
+        "odd": 10.7,
+        "prob": 0.07274576309969799,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Casa Pia",
+                "away": "Famalicão",
+                "escolha": "X2 (Famalicão ou Empate)"
+            },
+            {
+                "home": "Tottenham Hotspur",
+                "away": "Brighton and Hove Albion",
+                "escolha": "X2 (Brighton and Hove Albion ou Empate)"
+            },
+            {
+                "home": "Everton",
+                "away": "Manchester City",
+                "escolha": "Vitória de Manchester City (2)"
+            },
+            {
+                "home": "Benfica",
+                "away": "Sporting Lisbon",
+                "escolha": "Vitória de Benfica (1)"
+            },
+            {
+                "home": "Hull City",
+                "away": "Leeds United",
+                "escolha": "Vitória de Leeds United (2)"
+            }
+        ]
     }
 ]
