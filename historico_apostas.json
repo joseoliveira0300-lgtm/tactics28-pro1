@@ -1027,5 +1027,54 @@
                 "escolha": "Vitória de Leeds United (2)"
             }
         ]
+    },
+    {
+        "id": "2026-12-30_multipla",
+        "data": "2026-12-30",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Rangers (1) + X2 (Bournemouth ou Empate) + 1X (Newcastle United ou Empate) + 1X (Kilmarnock ou Empate) + 1X (Aberdeen ou Empate) + Vitória de Arsenal (2) + Vitória de Celtic (2)",
+        "odd": 9.22,
+        "prob": 0.0785866797313044,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Rangers",
+                "away": "Dundee FC",
+                "escolha": "Vitória de Rangers (1)"
+            },
+            {
+                "home": "Crystal Palace",
+                "away": "Bournemouth",
+                "escolha": "X2 (Bournemouth ou Empate)"
+            },
+            {
+                "home": "Newcastle United",
+                "away": "Nottingham Forest",
+                "escolha": "1X (Newcastle United ou Empate)"
+            },
+            {
+                "home": "Kilmarnock",
+                "away": "Falkirk F.C.",
+                "escolha": "1X (Kilmarnock ou Empate)"
+            },
+            {
+                "home": "Aberdeen",
+                "away": "Motherwell",
+                "escolha": "1X (Aberdeen ou Empate)"
+            },
+            {
+                "home": "Fulham",
+                "away": "Arsenal",
+                "escolha": "Vitória de Arsenal (2)"
+            },
+            {
+                "home": "Dundee United",
+                "away": "Celtic",
+                "escolha": "Vitória de Celtic (2)"
+            }
+        ]
     }
 ]
