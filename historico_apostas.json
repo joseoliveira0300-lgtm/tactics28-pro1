@@ -1076,5 +1076,34 @@
                 "escolha": "Vitória de Celtic (2)"
             }
         ]
+    },
+    {
+        "id": "2026-12-31_multipla",
+        "data": "2026-12-31",
+        "tipo": "Múltipla",
+        "home": "Múltipla 3 jogos",
+        "away": "",
+        "escolha": "1X (Al-Kholood ou Empate) + Vitória de Al-Ittihad (1) + Vitória de Al-Ettifaq (1)",
+        "odd": 4.05,
+        "prob": 0.20711444119016584,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Al-Kholood",
+                "away": "Al-Hazem",
+                "escolha": "1X (Al-Kholood ou Empate)"
+            },
+            {
+                "home": "Al-Ittihad",
+                "away": "Al-Taawoun",
+                "escolha": "Vitória de Al-Ittihad (1)"
+            },
+            {
+                "home": "Al-Ettifaq",
+                "away": "Al-Fayha",
+                "escolha": "Vitória de Al-Ettifaq (1)"
+            }
+        ]
     }
 ]
