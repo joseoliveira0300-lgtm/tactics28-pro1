@@ -969,7 +969,7 @@
         "escolha": "Vitória de FC Porto (1) + 1X (Gil Vicente ou Empate) + Vitória de Braga (2)",
         "odd": 2.57,
         "prob": 0.35367264103122936,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null,
         "legs": [
             {
@@ -998,7 +998,7 @@
         "escolha": "X2 (Famalicão ou Empate) + X2 (Brighton and Hove Albion ou Empate) + Vitória de Manchester City (2) + Vitória de Benfica (1) + Vitória de Leeds United (2)",
         "odd": 10.7,
         "prob": 0.07274576309969799,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null,
         "legs": [
             {
@@ -1037,7 +1037,7 @@
         "escolha": "Vitória de Rangers (1) + X2 (Bournemouth ou Empate) + 1X (Newcastle United ou Empate) + 1X (Kilmarnock ou Empate) + 1X (Aberdeen ou Empate) + Vitória de Arsenal (2) + Vitória de Celtic (2)",
         "odd": 9.22,
         "prob": 0.0785866797313044,
-        "status": "PENDING",
+        "status": "GREEN",
         "placar": null,
         "legs": [
             {
