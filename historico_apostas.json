@@ -1139,5 +1139,54 @@
                 "escolha": "Vitória de Al-Hilal (2)"
             }
         ]
+    },
+    {
+        "id": "2027-01-02_multipla",
+        "data": "2027-01-02",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Arsenal (1) + Vitória de Barcelona (2) + Vitória de Liverpool (1) + Vitória de Al-Qadsiah (1) + 1X (Motherwell ou Empate) + 1X (Al-Faisaly KSA FC ou Empate) + X2 (Al-Shabab ou Empate)",
+        "odd": 5.98,
+        "prob": 0.13887913681781816,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Arsenal",
+                "away": "Ipswich Town",
+                "escolha": "Vitória de Arsenal (1)"
+            },
+            {
+                "home": "Espanyol",
+                "away": "Barcelona",
+                "escolha": "Vitória de Barcelona (2)"
+            },
+            {
+                "home": "Liverpool",
+                "away": "Coventry City",
+                "escolha": "Vitória de Liverpool (1)"
+            },
+            {
+                "home": "Al-Qadsiah",
+                "away": "Al-Khaleej",
+                "escolha": "Vitória de Al-Qadsiah (1)"
+            },
+            {
+                "home": "Motherwell",
+                "away": "St Johnstone",
+                "escolha": "1X (Motherwell ou Empate)"
+            },
+            {
+                "home": "Al-Faisaly KSA FC",
+                "away": "Al-Riyadh",
+                "escolha": "1X (Al-Faisaly KSA FC ou Empate)"
+            },
+            {
+                "home": "Diriyah Club",
+                "away": "Al-Shabab",
+                "escolha": "X2 (Al-Shabab ou Empate)"
+            }
+        ]
     }
 ]
