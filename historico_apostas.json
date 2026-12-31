@@ -1105,5 +1105,39 @@
                 "escolha": "Vitória de Al-Ettifaq (1)"
             }
         ]
+    },
+    {
+        "id": "2027-01-01_multipla",
+        "data": "2027-01-01",
+        "tipo": "Múltipla",
+        "home": "Múltipla 4 jogos",
+        "away": "",
+        "escolha": "X2 (Al-Ahli ou Empate) + 1X (Abha Club ou Empate) + Vitória de Leeds United (1) + Vitória de Al-Hilal (2)",
+        "odd": 6.93,
+        "prob": 0.11590149570864432,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Neom",
+                "away": "Al-Ahli",
+                "escolha": "X2 (Al-Ahli ou Empate)"
+            },
+            {
+                "home": "Abha Club",
+                "away": "Al-Fateh",
+                "escolha": "1X (Abha Club ou Empate)"
+            },
+            {
+                "home": "Leeds United",
+                "away": "Everton",
+                "escolha": "Vitória de Leeds United (1)"
+            },
+            {
+                "home": "Al-Nassr",
+                "away": "Al-Hilal",
+                "escolha": "Vitória de Al-Hilal (2)"
+            }
+        ]
     }
 ]
