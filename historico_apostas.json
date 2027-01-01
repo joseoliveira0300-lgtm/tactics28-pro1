@@ -1086,7 +1086,7 @@
         "escolha": "1X (Al-Kholood ou Empate) + Vitória de Al-Ittihad (1) + Vitória de Al-Ettifaq (1)",
         "odd": 4.05,
         "prob": 0.20711444119016584,
-        "status": "PENDING",
+        "status": "RED",
         "placar": null,
         "legs": [
             {
