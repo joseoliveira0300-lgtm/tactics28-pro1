@@ -1188,5 +1188,54 @@
                 "escolha": "X2 (Al-Shabab ou Empate)"
             }
         ]
+    },
+    {
+        "id": "2027-01-03_multipla",
+        "data": "2027-01-03",
+        "tipo": "Múltipla",
+        "home": "Múltipla 7 jogos",
+        "away": "",
+        "escolha": "Vitória de Real Madrid (1) + Vitória de Inter Milan (1) + Vitória de Como (1) + Vitória de Paris FC (1) + X2 (Atalanta BC ou Empate) + Vitória de Napoli (2) + 1X (St Mirren ou Empate)",
+        "odd": 6.72,
+        "prob": 0.1139005390944362,
+        "status": "PENDING",
+        "placar": null,
+        "legs": [
+            {
+                "home": "Real Madrid",
+                "away": "Getafe",
+                "escolha": "Vitória de Real Madrid (1)"
+            },
+            {
+                "home": "Inter Milan",
+                "away": "Sassuolo",
+                "escolha": "Vitória de Inter Milan (1)"
+            },
+            {
+                "home": "Como",
+                "away": "Lecce",
+                "escolha": "Vitória de Como (1)"
+            },
+            {
+                "home": "Paris FC",
+                "away": "Le Havre",
+                "escolha": "Vitória de Paris FC (1)"
+            },
+            {
+                "home": "Udinese",
+                "away": "Atalanta BC",
+                "escolha": "X2 (Atalanta BC ou Empate)"
+            },
+            {
+                "home": "Parma",
+                "away": "Napoli",
+                "escolha": "Vitória de Napoli (2)"
+            },
+            {
+                "home": "St Mirren",
+                "away": "Aberdeen",
+                "escolha": "1X (St Mirren ou Empate)"
+            }
+        ]
     }
 ]
